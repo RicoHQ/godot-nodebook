@@ -1,0 +1,51 @@
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Pinned, so a change in the docs can't break the site. Update it together with content/.
+      - uses: actions/checkout@v7
+        with:
+          repository: godotengine/godot-docs
+          ref: d9f779cf200bef3c865a76aa9b2e61cd90e85ed3
+          path: work/godot-docs
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r work/godot-docs/requirements.txt lxml pillow
+      - name: Build
+        run: sh build.sh work/godot-docs dist
+      - name: Check links
+        run: python3 tools/check_links.py dist
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
