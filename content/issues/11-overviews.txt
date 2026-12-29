@@ -1,0 +1,60 @@
+@getting_started/first_2d_game/index
+! See what you'll build in Dodge the Creeps and download the art.
+? I'm lost from the first step
+= This series assumes you know nodes, scenes, scripts and signals.
+> Finish the Core ideas stage first. It takes about an hour.
+~ Prerequisites
+
+@getting_started/first_3d_game/index
+! See what you'll build in Squash the Creeps and download the start project.
+? The downloaded project doesn't open
+= The ZIP file wasn't unpacked.
+> Unpack it, then use Import in the project manager and choose `project.godot`.
+
+@tutorials/editor/index
+! Get an overview of the editor's guides.
+? I don't know which editor page I need
+= Each page covers one tool.
+> Read the Inspector and Script Editor pages first. You use both every day.
+
+@tutorials/ui/index
+! Get an overview of how Godot's interface nodes work.
+? I built my menu with Sprite2D nodes and it doesn't scale
+= Only Control nodes have anchors, containers, focus and themes.
+> Build interfaces from Control nodes such as Button, Label and Panel.
+
+@tutorials/3d/particles/index
+! Learn which 3D particle nodes exist and when to use each.
+? I can't choose between GPU and CPU particles
+= GPUParticles3D is faster and has more features. CPUParticles3D works on weak graphics hardware.
+> Start with GPUParticles3D and convert it later if a device needs it.
+
+@tutorials/3d/procedural_geometry/index
+! Choose a way to build meshes in code.
+? I don't know which mesh tool to use
+= They differ in speed and convenience.
+> SurfaceTool is the easiest start. Use ArrayMesh for speed, MeshDataTool to edit, and ImmediateMesh for small changing shapes.
+
+@tutorials/performance/index
+! Get an overview of how to make a project faster.
+? I want to optimise before the game exists
+= Guesses about slow code are often wrong.
+> Build it first, profile it, then fix the slowest part.
+
+@tutorials/scripting/c_sharp/index
+! Get an overview of the C# guides.
+? I installed Godot but can't create C# scripts
+= You have the standard version.
+> Download the .NET version of the editor.
+
+@engine_details/development/compiling/index
+! Find the build guide for your system.
+? I want to compile Godot only to make a game
+= You don't need to. The official downloads include everything.
+> Compile it only if you change the engine or need a smaller, encrypted or special build.
+
+@engine_details/development/profiling/index
+! Choose a profiler for the engine's C++ code.
+? The results are useless because all names are missing
+= Official builds have no debug symbols.
+> Build with `debug_symbols=yes` before profiling.

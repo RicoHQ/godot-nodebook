@@ -1,0 +1,317 @@
+@getting_started/first_2d_game/01.project_setup
+! Create the project, import the art and set a portrait window.
++ The FileSystem dock shows the `art` and `fonts` folders, and the window is 480 by 720.
+? The art folder doesn't show up in the FileSystem dock
+= The files were unzipped outside the project folder, or one level too deep.
+> Put `art/` and `fonts/` right next to `project.godot`, then switch back to Godot so it imports them.
+~ Organizing the project
+? The game stretches or shows black bars when resized
+= The stretch settings weren't changed.
+> In Project Settings > Display > Window, set Stretch Mode to `canvas_items` and Aspect to `keep`.
+~ Setting up the project
+
+@getting_started/first_2d_game/02.player_scene
+! Build the Player scene with an animated sprite and a collision shape.
++ `player.tscn` has an Area2D root with no yellow warning, and both animations have two frames.
+? A yellow warning stays next to Player
+= The Area2D has no CollisionShape2D child, or the child has no shape assigned.
+> Add a CollisionShape2D under Player and choose New CapsuleShape2D in its Shape property.
+~ Sprite animation
+? The sprite is invisible
+= The current animation has no frames, or the frames went into another animation.
+> Open the SpriteFrames panel, select `walk` and check that two images are listed. Do the same for `up`.
+~ Sprite animation
+? The sprite moved away from the collision shape
+= You dragged a child instead of the Player node.
+> Reset the child's position to (0, 0) and use the Group button so clicks select the parent.
+~ Node structure
+? The collision shape behaves oddly after resizing
+= The CollisionShape2D node was scaled instead of its shape being resized.
+> Set the node's Scale back to (1, 1) and drag the orange handles of the shape.
+~ Sprite animation
+
+@getting_started/first_2d_game/03.coding_the_player
+! Move the player with the arrow keys, switch animations and detect hits.
++ F6 lets you move in eight directions at one speed, and the player stops at the screen edges.
+? "Cannot call method 'play' on a null value"
+= The name after `$` doesn't match the node, so `$AnimatedSprite2D` found nothing.
+> Copy the exact name from the Scene dock. Names are case-sensitive.
+~ Coding the player
+? "The InputMap action 'move_right' doesn't exist"
+= The action wasn't added, or it is spelled differently in the Input Map.
+> Open Project Settings > Input Map and add `move_right`, `move_left`, `move_up` and `move_down`, each with a key.
+~ Coding the player
+? The player moves faster diagonally
+= Two directions add up to a vector longer than 1.
+> Use `velocity = velocity.normalized() * speed` before moving.
+~ Coding the player
+? The player stops at the edge late or only sometimes
+= The two `position` lines are indented under `else`, or `screen_size` was never set.
+> Move them back to the function's base indentation and set `screen_size` in `_ready()`.
+~ Coding the player
+? The walk animation never changes direction
+= The animation names in code and in SpriteFrames differ, for example `"Walk"` and `"walk"`.
+> Make both spellings identical.
+~ Choosing animations
+? The player is invisible when I run the main game
+= `hide()` runs in `_ready()`, and nothing has called `start()` yet.
+> This is expected until the Main scene calls `$Player.start()`. Comment out `hide()` while testing the Player on its own.
+~ Choosing animations
+? The player never gets hit
+= `body_entered` isn't connected, or `area_entered` was connected instead.
+> Connect Player's `body_entered(body: Node2D)` signal, because mobs are RigidBody2D nodes.
+~ Preparing for collisions
+? "Can't change this state while flushing queries"
+= The collision shape was disabled directly during a physics callback.
+> Use `$CollisionShape2D.set_deferred("disabled", true)`.
+~ Preparing for collisions
+
+@getting_started/first_2d_game/04.creating_the_enemy
+! Build a Mob that picks a random look and deletes itself off screen.
++ Running `mob.tscn` with F6 shows an animated mob that doesn't fall.
+? Mobs fall down
+= Gravity Scale is still 1.
+> Select Mob and set Gravity Scale to 0 under RigidBody2D.
+~ Node setup
+? Mobs bump into each other
+= Their collision mask still includes layer 1.
+> Select Mob, open Collision and untick 1 under Mask. Leave Layer ticked.
+~ Node setup
+? Mobs vanish the moment they appear
+= `screen_exited` fires if a mob spawns too far outside the view, or the notifier is offset.
+> Keep VisibleOnScreenNotifier2D centred on the mob and draw the spawn path along the screen edge.
+~ Enemy script
+? Mobs are never removed
+= `screen_exited` isn't connected to the Mob script.
+> Connect it from VisibleOnScreenNotifier2D and call `queue_free()` in the function.
+~ Enemy script
+
+@getting_started/first_2d_game/05.the_main_game_scene
+! Put the player, timers and spawn path together and spawn mobs.
++ Mobs enter from every edge and fly across the screen.
+? "Cannot call method 'instantiate' on a null value"
+= The `mob_scene` export is empty.
+> Select Main and drag `mob.tscn` onto Mob Scene in the Inspector.
+~ Main script
+? Mobs fly away from the screen
+= The path was drawn anticlockwise, so its normals point outwards.
+> Delete the points and redraw the path clockwise, then close the curve.
+~ Spawning mobs
+? Mobs appear only on one edge or in one corner
+= The curve isn't closed, or `progress_ratio` isn't randomised.
+> Click Close Curve and set `mob_spawn_location.progress_ratio = randf()`.
+~ Spawning mobs
+? No mobs appear at all
+= The timer signals aren't connected, or `new_game()` is never called.
+> Connect `timeout` on all three timers to Main. While testing, call `new_game()` in `_ready()`.
+~ Main script
+? "Node not found: MobPath/MobSpawnLocation"
+= PathFollow2D has a different name, or it isn't a child of MobPath.
+> Rename it to `MobSpawnLocation` and drag it under MobPath.
+~ Main script
+
+@getting_started/first_2d_game/06.heads_up_display
+! Add the score, messages and a start button, then connect them to the game.
++ Start hides the button, the score counts up, and Game Over brings the button back.
+? The game starts before I press Start
+= `new_game()` is still called in Main's `_ready()`.
+> Remove that call and connect HUD's `start_game` signal to `new_game()`.
+~ Connecting HUD to Main
+? The start button can't be clicked
+= Another Control, often the Message label, covers it and catches the mouse.
+> Set Mouse > Filter to Ignore on the covering node, or move the button lower in the tree so it is drawn on top.
+~ StartButton
+? The score and message sit in the wrong place
+= Their anchors weren't set, so they keep a fixed offset from the top left.
+> Select each label and pick its anchor preset: Center Top for the score, Center for the message, Center Bottom for the button.
+~ ScoreLabel
+? Old mobs are still there after restarting
+= Mobs aren't in the `mobs` group, or the group name is misspelled.
+> Add the Mob root to the group `mobs` and call `get_tree().call_group("mobs", "queue_free")` in `new_game()`.
+~ Removing old creeps
+
+@getting_started/first_2d_game/07.finishing-up
+! Add a background, music and a keyboard shortcut to finish the game.
++ Music plays during a round, stops at game over, and the start key works.
+? The background hides everything
+= ColorRect is drawn last because it is the lowest node in the tree.
+> Move it to be the first child of Main.
+~ Background
+? The music plays once and stops
+= Looping is an import option of the audio file.
+> Select the music file, turn on Loop in the Import dock and click Reimport.
+~ Sound effects
+? The shortcut does nothing
+= The action isn't in the Input Map, or the shortcut has the wrong event type.
+> Add `start_game` to the Input Map, then set the button's Shortcut to an InputEventAction with that name.
+~ Keyboard shortcut
+? Friends can't open the exported game
+= The `.pck` file was left behind, or their system blocks unsigned apps.
+> Zip the whole export folder, or turn on Embed PCK in the export preset.
+~ Sharing the finished game
+
+@getting_started/first_3d_game/01.game_setup
+! Import the start project and build a lit ground with collision.
++ Main has a Ground body with a visible box, a matching collision shape and a light with shadows.
+? The ground shows a warning triangle
+= CollisionShape3D has no shape yet.
+> Set Shape to New BoxShape3D and give it the same size as the mesh, 60 by 2 by 60.
+~ Setting up the playable area
+? The ground and its collision don't line up
+= You moved a child instead of the Ground node.
+> Reset both children to (0, 0, 0) and move Ground down by 1 metre.
+~ Setting up the playable area
+? The scene is dark when I run it
+= The editor preview light isn't part of your scene.
+> Add a DirectionalLight3D, move it up, rotate it to point down, and turn on Shadow.
+~ Setting up the playable area
+
+@getting_started/first_3d_game/02.player_input
+! Build the Player body from the model and add five input actions.
++ `player.tscn` shows the model with a sphere around it, and five actions are listed.
+? The player's model is turned the wrong way later on
+= The model sits directly under the body, so there is nothing separate to rotate.
+> Keep the Player > Pivot > Character structure and rotate only Pivot.
+~ Player scene and input actions
+? The joystick direction is ignored
+= The axis was added to the wrong action, or the device filter excludes your pad.
+> Add the left stick axis to each move action and set the device to All Devices.
+~ Creating input actions
+
+@getting_started/first_3d_game/03.player_movement_code
+! Move the character on the ground and add a camera.
++ The player slides around, faces where it moves, and the camera shows the arena.
+? "Node origin and target are in the same position, look_at() failed"
+= `looking_at()` received a zero direction.
+> Only turn the pivot inside `if direction != Vector3.ZERO:`.
+~ Moving the player with code
+? The character falls through the floor
+= The ground or the player has no collision shape, or their layers and masks don't match.
+> Turn on Debug > Visible Collision Shapes and check that both shapes overlap where you expect.
+~ Testing our player's movement
+? The running game shows only grey
+= There is no active Camera3D.
+> Add the camera to Main and turn on Current, or check that no other camera takes over.
+~ Adding a camera
+? Up and down are reversed
+= Forward is negative Z in Godot.
+> Subtract from `direction.z` for `move_forward` and add for `move_back`.
+~ Moving the player with code
+
+@getting_started/first_3d_game/04.mob_scene
+! Build a monster that crosses the arena at a random speed and removes itself.
++ `mob.tscn` has a body, a pivot with the model, a box shape and a screen notifier.
+? The mob walks backwards
+= The model must face negative Z, because `look_at_from_position()` points -Z at the target.
+> Rotate the Character node 180 degrees inside Pivot, not the root.
+~ Coding the mob's movement
+? The mob tilts into the ground
+= The player's position is higher or lower than the mob's.
+> Keep `player_position.y` equal to the start height before calling `look_at_from_position()`.
+~ Coding the mob's movement
+? Mobs pile up and the game slows down
+= `screen_exited` isn't connected, so mobs are never freed.
+> Connect VisibleOnScreenNotifier3D's signal to Mob and call `queue_free()`.
+~ Leaving the screen
+
+@getting_started/first_3d_game/05.spawning_mobs
+! Spawn monsters along a path just outside the camera's view.
++ Monsters walk in from all sides toward the player.
+? "Cannot call method 'instantiate' on a null value"
+= `mob_scene` is empty on the Main node.
+> Assign `mob.tscn` in the Inspector and save the scene.
+~ Spawning monsters randomly
+? Points I add to the path are in the wrong place
+= The view was at an angle, so clicks landed at a different depth.
+> Switch to Top view, turn on Use Snap and place the points on the cylinders.
+~ Creating the spawn path
+? Cylinders or guides are visible in the game
+= The placeholder meshes are still shown.
+> Hide the Cylinders node with the eye icon, or delete it once the path is done.
+~ Adding placeholder cylinders
+? "Node not found: Player"
+= The Player instance was removed or renamed.
+> Instance `player.tscn` under Main and name it `Player`.
+~ Spawning monsters randomly
+
+@getting_started/first_3d_game/06.jump_and_squash
+! Set up collision layers, add a jump and squash monsters from above.
++ Landing on a monster removes it and bounces the player.
+? The player never jumps
+= `is_on_floor()` is false because the player's mask misses the `world` layer.
+> Tick `world` and `enemies` in the player's Mask, and put Ground on layer `world`.
+~ Assigning layers and masks
+? Landing on a monster does nothing
+= The Mob isn't in the `mob` group, or its layer isn't in the player's mask.
+> Add the Mob root to the group `mob` and check the player masks `enemies`.
+~ Coding the squash mechanic
+? One stomp counts several times
+= A single move can report the same collider more than once.
+> Add `break` after squashing, as the lesson's loop does.
+~ Coding the squash mechanic
+? "Cannot call method 'is_in_group' on a null value"
+= The collider was already freed.
+> Check `if collision.get_collider() == null: continue` first.
+~ Coding the squash mechanic
+
+@getting_started/first_3d_game/07.killing_player
+! Give the player a hitbox and end the round when a monster touches it.
++ Touching a monster from the side removes the player and stops spawning.
+? The player dies when landing on a monster
+= The hitbox reaches down to the feet.
+> Make the cylinder shape flatter and place it higher, so it ends above the sphere's bottom.
+~ Hitbox with the Area node
+? The player never dies
+= The hitbox Area3D doesn't mask `enemies`, or `body_entered` isn't connected.
+> On MobDetector, set Mask to `enemies` only and connect `body_entered` to Player.
+~ Hitbox with the Area node
+? The game errors after the player dies
+= The spawn code still reads `$Player.position` after Player was freed.
+> Stop MobTimer in the player's `hit` handler.
+~ Ending the game
+
+@getting_started/first_3d_game/08.score_and_replay
+! Show the score, offer a retry screen and add music that keeps playing.
++ Squashing adds a point and Enter restarts the round without cutting the music.
+? The score stays at 0
+= Mobs are spawned by code, so their signal can't be connected in the editor.
+> Connect it when spawning: `mob.squashed.connect($UserInterface/ScoreLabel._on_mob_squashed.bind())`.
+~ Keeping track of the score
+? White text can't be seen
+= The label has no theme or the wrong font colour against the background.
+> Assign the theme to the UserInterface root so all children inherit it.
+~ Creating a UI theme
+? The retry overlay doesn't cover the screen
+= The ColorRect keeps its small default size.
+> Choose the Full Rect anchor preset for Retry.
+~ Retrying the game
+? The music restarts on every retry
+= The player is inside the scene that is reloaded.
+> Put it in its own scene and register that scene as an autoload.
+~ Adding music
+
+@getting_started/first_3d_game/09.adding_animations
+! Animate a floating character and drive the speed from code.
++ The character bobs, leans when jumping, and speeds up while moving.
+? The animation plays once and stops
+= Looping is off.
+> Click the loop icon in the Animation panel.
+~ The float animation
+? The animation doesn't start by itself
+= Autoplay is off.
+> Click the Autoplay on Load button next to the animation's name.
+~ The float animation
+? The character jumps back to the middle of the map while animating
+= The Player root was keyed instead of the Character node.
+> Delete those tracks and add keys only for Character's position and rotation.
+~ Using the animation editor
+? Copied animation doesn't work on the mob
+= The node paths differ.
+> Keep the same Pivot/Character structure in the mob, then paste the animation.
+~ Animating the mobs
+
+@getting_started/first_3d_game/going_further
+! Plan what to learn next, by topic.
+? I want to make a specific genre and there's no tutorial for it
+= The manual teaches engine features, not whole genres.
+> Break your game into features such as inventory, dialogue or enemy AI, and look each one up in the topic stages.

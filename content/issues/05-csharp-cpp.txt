@@ -1,0 +1,144 @@
+@tutorials/scripting/c_sharp/c_sharp_basics
+! Install the .NET tools, write a C# script and build it.
+? "Unable to find a suitable .NET SDK"
+= Godot doesn't include the SDK, and 4.8 needs .NET 10 or later.
+> Install the 64-bit .NET SDK, not only the runtime, then restart the editor.
+~ Prerequisites
+? CS1612: Cannot modify the return value of 'Node2D.Position'
+= `Position` returns a copy of a struct.
+> Assign the whole value: `Position = Position with { X = 100.0f };`.
+~ Common pitfalls
+? My script class can't be found
+= The class and the file have different names, or the class isn't `partial`.
+> Name both the same, for example `Player.cs` and `public partial class Player`.
+~ Creating a C# script
+? `CallDeferred("AddChild")` does nothing useful
+= Engine methods called by name use snake_case.
+> Use `MethodName.AddChild` instead of a string.
+~ Current gotchas and known issues
+? There is no web export for my C# project
+= Godot 4 doesn't support it yet.
+> Target desktop or mobile, or write web projects in GDScript.
+
+@tutorials/scripting/c_sharp/c_sharp_features
+! Cast nodes safely and compile code per platform or version.
+? InvalidCastException from `GetNode<Sprite2D>()`
+= The node at that path is another type.
+> Fix the path, or use `GetNodeOrNull<Sprite2D>()` and check for null.
+~ Type conversion and casting
+
+@tutorials/scripting/c_sharp/c_sharp_style_guide
+! Format C# the way the Godot project does.
+? A newer C# feature doesn't compile
+= The project's language version is older.
+> Check the language version set by your .NET SDK and target framework.
+
+@tutorials/scripting/c_sharp/c_sharp_differences
+! Translate GDScript names and habits into C#.
+? A GDScript method doesn't exist in C#
+= Names use PascalCase, and global functions live in `GD` and `Mathf`.
+> Look it up in the equivalence tables. `print()` is `GD.Print()`, for example.
+~ Global scope
+? `@onready` has no attribute in C#
+= There is no equivalent.
+> Declare a private field and fill it in `_Ready()`.
+~ @onready
+
+@tutorials/scripting/c_sharp/c_sharp_collections
+! Choose between .NET and Godot collections.
+? Passing a `List<T>` to a Godot method doesn't compile
+= The engine only accepts Variant-compatible collections.
+> Use `Godot.Collections.Array<T>` at the boundary and `List<T>` for everything else.
+? A loop over a Godot array is slow
+= Each access crosses into the engine.
+> Copy it to a .NET array first.
+
+@tutorials/scripting/c_sharp/c_sharp_variant
+! Pass values between C# and the engine.
+? A number loses precision
+= Variant stores 64-bit values, and you converted to a smaller type.
+> Convert with `AsInt64()` or `AsDouble()` where range or precision matters.
+
+@tutorials/scripting/c_sharp/c_sharp_signals
+! Connect, emit and disconnect signals as C# events.
+? My custom signal doesn't show in the editor
+= The project hasn't been rebuilt, or the delegate's name doesn't end in `EventHandler`.
+> Name it `HealthChangedEventHandler` and click Build.
+~ Custom signals as C# events
+? ObjectDisposedException after a node is freed
+= A lambda that captures variables isn't disconnected for you.
+> Store the delegate in a field and remove it with `-=` in `_ExitTree()`.
+~ No automatic disconnection: a lambda
+? `Invoke` doesn't work on a signal
+= Godot signals aren't raised like normal events.
+> Use `EmitSignal(SignalName.HealthChanged)`.
+~ Signal emission
+
+@tutorials/scripting/c_sharp/c_sharp_exports
+! Show C# fields and properties in the Inspector.
+? A new `[Export]` field isn't visible
+= The assembly is outdated.
+> Click Build at the top right.
+~ Basic use
+? "GD0102: The type of the exported member is not supported"
+= Only Variant-compatible types can be exported.
+> Use a supported type, or wrap the data in a custom Resource.
+
+@tutorials/scripting/c_sharp/c_sharp_global_classes
+! Register C# classes so they appear in the editor.
+? My `[GlobalClass]` isn't in the Create Node window
+= The file name differs from the class name, or the project isn't built.
+> Match upper and lower case exactly (`MyNode.cs`), then build.
+
+@tutorials/scripting/cpp/about_godot_cpp
+! Decide between a GDExtension and an engine module.
+? The extension stops loading in an older Godot version
+= Extensions built for a newer version don't run in older ones.
+> Build against the oldest version you want to support.
+~ Version compatibility
+
+@tutorials/scripting/cpp/gdextension_cpp_example
+! Build, load and extend your first C++ extension.
+? "GDExtension dynamic library not found"
+= The paths or platform tags in the `.gdextension` file don't match the built file.
+> Compare the file names in `bin/` with the entries under `[libraries]`.
+~ Using the GDExtension module
+? My class doesn't appear in the editor
+= It isn't registered, or the entry symbol is wrong.
+> Call `GDREGISTER_CLASS` in the initialiser and match `entry_symbol` with the C++ function's name.
+~ Creating a simple plugin
+? The editor crashes when my extension updates
+= The virtual functions also run inside the editor.
+> Check `Engine::get_singleton()->is_editor_hint()` before running game logic.
+~ Using the GDExtension module
+
+@tutorials/scripting/cpp/core_types
+! Use godot-cpp's strings, arrays, variants and objects.
+? An `std::vector` can't be passed to a Godot method
+= The engine doesn't know C++ standard types.
+> Convert it to a `Packed*Array` or `TypedArray`.
+? Changing an argument doesn't affect the caller
+= Packed arrays are copied when written to.
+> Return the changed array.
+
+@tutorials/scripting/cpp/gdextension_docs_system
+! Add help pages for the classes in your extension.
+? The documentation isn't shown in the editor
+= XML docs are compiled only into editor builds, and need Godot 4.3 or later.
+> Build with `target=editor` or `target=template_debug`, and add the doc sources in SConstruct.
+
+@tutorials/scripting/cpp/build_system/scons
+! Build an extension with SCons for one or more platforms.
+? "scons: command not found"
+= SCons isn't installed, or Python's scripts folder isn't on PATH.
+> Run `python -m pip install scons`, then try `python -m SCons`.
+? Godot loads an old version of my code
+= The editor keeps the library loaded, or another build target was compiled.
+> Set `reloadable = true` in the `.gdextension` file, or restart the editor.
+
+@tutorials/scripting/cpp/build_system/cmake
+! Build an extension with CMake.
+? My Debug build isn't a Godot debug build
+= CMake's Debug adds symbols. `template_debug` turns on Godot's debug features. They are separate.
+> Set `GODOTCPP_TARGET` for the Godot side and the CMake build type for the compiler side.
+~ CMake's

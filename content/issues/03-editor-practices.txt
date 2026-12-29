@@ -1,0 +1,287 @@
+@tutorials/editor/project_manager
+! Create, import, tag and recover projects.
+? My project crashes as soon as I open it
+= A tool script, editor plugin or GDExtension add-on is failing during startup.
+> Select the project, open the dropdown next to Edit and choose Edit in Recovery Mode. Disable the add-on, then open it normally.
+~ Recovery Mode
+? "The project folder is not empty" or files got mixed together
+= A project was created in a folder that already holds files.
+> Turn on Create Folder, or pick an empty folder.
+~ Creating and importing projects
+? The asset library can't connect
+= Godot starts in offline mode.
+> Set Network Mode to Online in the settings of the project manager.
+~ Downloading demos and templates
+
+@tutorials/editor/inspector_dock
+! Read and edit any node or resource property, including your own exports.
+? I changed one object and others changed too
+= They share the same resource.
+> Open the resource's menu and choose Make Unique, or turn on Local to Scene.
+? A value resets when I run the game
+= A script or animation sets it at runtime.
+> Search your scripts for the property name and check AnimationPlayer tracks.
+
+@tutorials/editor/project_settings
+! Change project-wide settings in the editor and from code.
+? A setting I need isn't in the list
+= Many settings are hidden behind Advanced Settings.
+> Turn on Advanced Settings at the top right, or type part of the name in the search box.
+~ Advanced project settings
+? `ProjectSettings.set_setting()` has no effect while running
+= Most settings are read once at startup.
+> Use the runtime API instead, such as `Engine`, `DisplayServer` or `RenderingServer`, or save and restart.
+~ Changing project settings from code
+
+@tutorials/editor/script_editor
+! Use completion, search, bookmarks, breakpoints and split windows in the code editor.
+? I used Replace in Files and broke my project
+= That operation can't be undone.
+> Restore from version control. Commit before every project-wide replace.
+? Autocomplete doesn't suggest anything
+= The type of the variable is unknown.
+> Add type hints, for example `@onready var sprite: Sprite2D = $Sprite2D`.
+
+@tutorials/editor/customizing_editor
+! Move docks, save layouts and split editors across monitors.
+? The Make Floating option is missing
+= Single Window Mode is on, or your platform can't open several windows.
+> Turn off Interface > Editor > Single Window Mode in the editor settings and restart.
+~ Moving and resizing docks
+? I lost a dock and can't get it back
+= It was closed or moved off screen.
+> Load the Default layout from Editor > Editor Layouts.
+~ Customizing editor layouts
+
+@tutorials/editor/game_embedding
+! Run, pause, step and inspect your game inside the editor.
+? Fullscreen doesn't work when I test
+= Window mode changes aren't supported while the game is embedded.
+> Turn off Embed Game on Next Play in the Game workspace, then run again.
+~ Limitations
+? Only one of my test instances has the Game bar
+= Embedding is used for the first instance only.
+> Test the others in their own windows.
+~ Limitations
+? My clicks don't reach the game
+= A node selection mode is active.
+> Switch the Game bar back to Input.
+~ Interaction mode
+
+@tutorials/editor/using_the_xr_editor
+! Edit XR projects from inside a headset.
+? C# scripts don't work in the XR editor
+= It has no C# support.
+> Edit C# projects on a desktop computer.
+? Everything stutters
+= Forward+ is too heavy for standalone headsets.
+> Switch the project to Mobile or Compatibility.
+
+@tutorials/editor/using_the_android_editor
+! Build Godot projects on a phone or tablet.
+? My project folder can't be opened
+= The All files access permission is missing. Android Go devices don't have it at all.
+> Grant it in Android settings, or keep projects in Documents or Downloads.
+~ Runtime Permissions
+? Random letters appear while I type code
+= This is a known bug with the Samsung keyboard.
+> Use Gboard instead.
+~ Limitations & known issues
+? The editor restarts when I switch apps
+= Don't keep activities is on in the developer options.
+> Turn it off.
+~ Limitations & known issues
+
+@tutorials/editor/using_the_web_editor
+! Try Godot in a browser and move your work to the desktop.
+? My project disappeared
+= Files live in the browser's storage, which is wiped when you clear site data or use a private window.
+> Use Project > Tools > Download Project Source often.
+~ Where are my project files?
+? I can't export my game
+= Exporting isn't supported in the web editor.
+> Download the project as a ZIP and export it from a desktop editor.
+~ Where are my project files?
+? C# or GDExtension add-ons don't load
+= Neither is supported on the web editor.
+> Use the desktop version.
+~ Limitations
+
+@tutorials/editor/command_line_tutorial
+! Run, test and export projects from a terminal or a build server.
+? "godot: command not found"
+= The executable isn't on your PATH.
+> Call it by its full path, or add its folder to PATH. On macOS the binary is inside `Godot.app/Contents/MacOS/Godot`.
+~ Path
+? The exported file ends up in the wrong folder
+= Relative export paths start at the project folder, not at your terminal's folder.
+> Pass an absolute path.
+~ Exporting
+? The export fails on a server with no display
+= The editor tried to open a window.
+> Add `--headless`, and install the export templates for that exact version.
+~ Exporting
+? An option is silently ignored
+= Some options exist only in editor or debug builds, and Godot doesn't warn you.
+> Check the availability marks next to the option in the reference table.
+~ Command line reference
+
+@tutorials/editor/external_editor
+! Use VS Code, Emacs or another editor with completion and debugging.
+? The wrong line opens, or no file opens
+= The exec flags don't fit your editor.
+> For VS Code use `{project} --goto {file}:{line}:{col}`.
+? Completion doesn't work outside Godot
+= The language server runs inside the Godot editor.
+> Keep Godot open with the project loaded and use the same port in both programs, 6005 by default.
+~ LSP/DAP support
+? Signal functions aren't created
+= Godot can't write into a script that opens in an external editor.
+> Write the function yourself with the exact name shown in the connection dialog.
+
+@tutorials/editor/using_engine_compilation_configuration_editor
+! Find out which engine features your project uses so you can build smaller templates.
+? The game breaks after I disable "unused" features
+= Detection reads scenes and scripts only. It misses code created at runtime, and it can't see everything add-ons use.
+> Compare the list with what your add-ons and generated code need, and test the custom build fully.
+~ Limitations
+
+@tutorials/editor/managing_editor_features
+! Hide parts of the editor with feature profiles.
+? A scene still uses a feature I disabled
+= Profiles only hide the interface. They don't remove engine support.
+> Use a profile for teaching or teamwork, and a custom build if you need the feature gone.
+
+@tutorials/troubleshooting
+! Fix problems with the editor itself, your graphics driver and exported projects.
+? The editor uses all my CPU and GPU
+= High pixel density displays and constant redraws are expensive.
+> Turn on Half Resolution in the 3D view menu and raise Low Processor Mode Sleep to 33000 in the editor settings.
+~ The editor runs slowly
+? The screen flickers on my G-Sync or FreeSync monitor
+= The editor redraws only when needed, so the refresh rate keeps changing.
+> Turn on Update Continuously in the editor settings, or disable variable refresh rate for Godot.
+~ variable refresh rate
+? The project takes very long to start
+= Shaders compile on first launch, or a USB device or firewall is blocking startup.
+> Wait for the first run to finish. If it stays slow, update USB drivers and try another Remote Port in the editor settings.
+~ takes a very long time to start
+? Files load in the editor but not in the exported game
+= JSON, TXT and similar files aren't exported by default, or the path has the wrong upper or lower case.
+> Add `*.json` to the non-resource filter in the export preset, and match file names exactly.
+~ fails to load some files
+? Godot froze after I clicked the console window
+= Windows paused the program because the console is in selection mode.
+> Click the console and press Enter.
+~ appears frozen
+? Everything looks blurry or too sharp
+= The graphics driver forces FXAA or sharpening on every program.
+> Set both to application-controlled in the driver panel, then restart Godot.
+~ overly sharp or blurry
+
+@tutorials/best_practices/introduction_best_practices
+! See how these guides help you structure larger projects.
+? I'm rewriting my project to follow every best practice
+= These are trade-offs for growing projects, not rules.
+> Get the feature working, then refactor the part that hurts.
+
+@tutorials/best_practices/what_are_godot_classes
+! Understand scripts and scenes as classes.
+? A script without `extends` can't be attached to a node
+= It extends RefCounted by default, which isn't a node.
+> Add `extends Node`, or the exact node type, as the first line.
+
+@tutorials/best_practices/scene_organization
+! Split a game into scenes that don't depend on their surroundings.
+? A scene works in the level but breaks on its own
+= It reaches out to parents or siblings with paths such as `../../Player`.
+> Let the parent pass what the scene needs, through an export, a method call or a signal connection.
+? Children move with a parent when they shouldn't
+= Transforms are inherited.
+> Put them beside each other, set `top_level = true`, or place a plain Node between them.
+
+@tutorials/best_practices/scenes_versus_scripts
+! Decide whether something should be a scene, a script or both.
+? My custom class appears in the Create Node window without its children
+= `class_name` registers only the script. Its child nodes live in the scene.
+> Instance the `.tscn` file instead of adding the class.
+
+@tutorials/best_practices/autoloads_versus_regular_nodes
+! Know when a global node helps and when it hides bugs.
+? A bug in one global manager breaks unrelated scenes
+= Any code can change an autoload, so the cause can be anywhere.
+> Move the data and nodes into the scenes that use them. Use a static variable or function for shared helpers.
+? A sound is cut off when the scene changes
+= The AudioStreamPlayer is freed together with the scene.
+> For sounds that must outlive a scene, such as music, a small autoload is a good fit.
+
+@tutorials/best_practices/node_alternatives
+! Use lighter objects when you don't need a full node.
+? Thousands of nodes slow everything down
+= Each node costs memory and processing.
+> Keep pure data in RefCounted or Resource objects, and draw large crowds with MultiMesh or servers.
+? "Previously freed" errors on an Object I created
+= Plain Object instances have no reference counting.
+> Extend RefCounted, or call `free()` once and check with `is_instance_valid()`.
+
+@tutorials/best_practices/godot_interfaces
+! Get references to nodes and resources safely.
+? "Invalid call. Nonexistent function"
+= The object isn't the type you expected.
+> Check first with `if body is Enemy:` or `if body.has_method("hurt"):`.
+? Node lookups in `_process()` are slow
+= `get_node()` runs again every frame.
+> Store the node once with `@onready var`.
+
+@tutorials/best_practices/godot_notifications
+! Pick the right callback for setup, per-frame work, physics and input.
+? An exported value is still the default in `_init()`
+= The scene assigns exported values after `_init()` has run.
+> Read them in `_ready()`.
+? A physics body jitters
+= It is moved in `_process()`.
+> Move bodies in `_physics_process()`.
+
+@tutorials/best_practices/data_preferences
+! Choose between arrays, dictionaries, objects and animation nodes.
+? Looking for an item gets slower as the list grows
+= Searching an array checks every element.
+> Use a Dictionary keyed by ID.
+? Removing items inside a loop skips some
+= The array shifts while you iterate.
+> Loop backwards by index, or build a new list with `filter()`.
+
+@tutorials/best_practices/logic_preferences
+! Decide when to preload, load or stream, and in which order to set things up.
+? The game hitches when an enemy first appears
+= `load()` reads from disk in the middle of the game.
+> Use `preload()` for small, common scenes and threaded loading for large ones.
+? Setting `global_position` before `add_child()` gives an error or the wrong place
+= A node has no global transform until it is inside the tree.
+> Add the child first, or set `position` instead.
+
+@tutorials/best_practices/project_organization
+! Arrange folders and names so the project keeps working on every system.
+? Loading works on Windows but fails on Linux or in the export
+= File names differ in upper and lower case.
+> Use snake_case for all files and folders.
+~ Case sensitivity
+? `load()` fails for files in one folder
+= The folder contains a `.gdignore` file, so Godot skips it.
+> Delete `.gdignore`, or move the files out.
+~ Ignoring specific folders
+
+@tutorials/best_practices/version_control_systems
+! Set up Git with the right ignore rules.
+? Git shows hundreds of changed files
+= The `.godot/` cache folder was committed.
+> Add `.godot/` to `.gitignore` and run `git rm -r --cached .godot`.
+~ Files to exclude from VCS
+? Every file looks changed on Windows
+= Git converts line endings.
+> Add a `.gitattributes` file with `* text=auto eol=lf`.
+~ Working with Git on Windows
+? Teammates see missing textures
+= `.import` files weren't committed, or Git LFS files weren't downloaded.
+> Commit the `*.import` files next to each asset and run `git lfs pull`.
+~ Git LFS

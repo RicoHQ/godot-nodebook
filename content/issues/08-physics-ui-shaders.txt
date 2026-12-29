@@ -1,0 +1,628 @@
+@tutorials/physics/physics_introduction
+! Know the body types, layers, masks and callbacks.
+? Two objects don't collide
+= Neither one's Mask includes the other's Layer.
+> Layer is what an object is. Mask is what it looks for. Tick the right boxes and name your layers.
+~ Collision layers and masks
+? A RigidBody ignores the position I set
+= The physics engine overwrites it.
+> Use forces or impulses, or change the state inside `_integrate_forces()`.
+~ RigidBody2D
+? `body_entered` on a RigidBody never fires
+= Contact reporting is off.
+> Turn on Contact Monitor and set Max Contacts Reported above 0.
+~ Contact reporting
+
+@tutorials/physics/collision_shapes_2d
+! Choose collision shapes for 2D.
+? A concave shape on a moving body acts strangely
+= Concave shapes are meant for static bodies.
+> Use several convex or primitive shapes.
+~ Concave or trimesh
+? A shape is ignored
+= It isn't a direct child of the body.
+> Drag it right under the body.
+
+@tutorials/physics/collision_shapes_3d
+! Choose collision shapes for 3D.
+? The game slows down with imported levels
+= Every mesh has a detailed trimesh collider.
+> Use boxes and convex shapes where you can.
+~ Performance caveats
+? A moving body with a trimesh falls through the floor
+= Trimesh shapes have no volume.
+> Use a convex shape, or several.
+~ Concave or trimesh
+
+@tutorials/physics/using_character_body_2d
+! Move characters with `move_and_slide()` and `move_and_collide()`.
+? The character moves extremely fast or slow
+= `velocity` was multiplied by `delta` before `move_and_slide()`.
+> Set velocity in units per second. The method applies the time step itself.
+~ move_and_slide
+? `is_on_floor()` is always false
+= It is read before moving, or nothing pushes the body down.
+> Apply gravity, call `move_and_slide()`, then check it.
+~ Detecting collisions
+? The character sticks to walls
+= The motion pushes straight into the wall.
+> Use `move_and_slide()`, and set the wall's friction to 0 for rigid bodies.
+~ Movement and walls
+
+@tutorials/physics/kinematic_character_2d
+! Build a simple platform character from scratch.
+? The character falls more and more slowly or stops in the air
+= Velocity is overwritten every frame.
+> Add gravity to `velocity.y` and set only `velocity.x` from input.
+~ Moving the kinematic character
+
+@tutorials/physics/rigid_body
+! Control rigid bodies without breaking the simulation.
+? The body shakes when I turn it towards a target
+= `look_at()` every frame fights the simulation.
+> Set the angular velocity in `_integrate_forces()`, as in the example.
+~ The "look at" method
+? A resting body ignores my changes
+= It is asleep.
+> Set `sleeping = false`, or turn off Can Sleep.
+
+@tutorials/physics/using_area_2d
+! Detect overlaps and change gravity in a region.
+? `body_entered` isn't called
+= Monitoring is off, the mask is wrong, or the body has no shape.
+> Check all three, then turn on Visible Collision Shapes.
+~ Overlap detection
+? A coin is collected twice
+= Two shapes or bodies entered before it was freed.
+> Turn off monitoring with `set_deferred("monitoring", false)`, then call `queue_free()`.
+~ Overlap detection
+
+@tutorials/physics/ray-casting
+! Find what lies along a line or under the mouse.
+? The ray hits the shooter
+= The ray starts inside your own body.
+> Add `query.exclude = [self]`, or change the collision mask.
+~ Collision exceptions
+? "Space state is inaccessible right now"
+= The query ran outside the physics step.
+> Move it to `_physics_process()`.
+~ Accessing space
+? A RayCast node returns old results
+= It updates once per physics step.
+> Call `force_raycast_update()` after moving it.
+
+@tutorials/physics/using_jolt_physics
+! Use the default 3D physics engine and know its differences.
+? Physics behaves differently after I switch to Jolt
+= Joints, margins and contact reports work differently.
+> Compare your joint settings with the list of differences. Many soft limits aren't supported.
+~ Notable differences to Godot Physics
+? My area suddenly reports soft bodies
+= Jolt sends overlap signals for SoftBody3D. Godot Physics doesn't.
+> Remove the soft body's layer from the area's collision mask, or filter it in the signal function.
+~ Area3D and SoftBody3D
+? The face index of a ray is always -1
+= Storing it costs memory, so it's off.
+> Turn on Enable Ray Cast Face Index.
+~ Ray-cast face index
+
+@tutorials/physics/ragdoll_system
+! Turn a skeleton into a ragdoll.
+? The ragdoll explodes
+= Bones overlap or joints have no limits.
+> Shrink the shapes, set joint limits, and remove tiny bones such as fingers.
+~ Clean up and optimize
+? The ragdoll does nothing
+= The simulation was never started.
+> Call `physical_bones_start_simulation()`.
+~ Simulate the ragdoll
+
+@tutorials/physics/soft_body
+! Simulate cloth and soft objects.
+? The cloth falls through objects
+= There are too few points, or it moves too fast.
+> Subdivide the mesh more and raise Simulation Precision.
+~ Basic setup
+? The soft body flies away
+= It has pressure but the mesh isn't closed.
+> Set Pressure to 0 for cloth.
+~ Basic setup
+
+@tutorials/physics/large_world_coordinates
+! Decide whether you need double precision.
+? Objects shake far from the origin
+= Single-precision numbers get coarser with distance.
+> Shift the world back to the origin, or build the engine with `precision=double`.
+? My GDExtension stops working in a double-precision build
+= It must be built with the same precision.
+> Compile it again with `precision=double`.
+~ Known incompatibilities
+
+@tutorials/physics/troubleshooting_physics_issues
+! Fix tunnelling, wobbling stacks and bumps between tiles.
+? Fast objects pass through walls
+= The object jumps past the wall in one step.
+> Turn on Continuous CD, make walls thicker, or raise the physics tick rate.
+~ passing through each other
+? Stacks of boxes wobble
+= The simulation needs smaller steps.
+> Raise Physics Ticks per Second to 120, 180 or 240, and the solver iterations.
+~ Stacked objects
+? A scaled collision shape behaves wrongly
+= Physics doesn't support scaled bodies or shapes.
+> Set the scale back to 1 and change the size of the shape itself.
+~ Scaled physics bodies
+? The character bumps on flat tiles
+= It catches on the edges between separate shapes.
+> Combine tiles into bigger shapes, or use a capsule or a rounded bottom.
+~ moves across tiles
+? The game suddenly runs in slow motion
+= Physics takes longer than the time it has, so steps pile up.
+> Simplify shapes, reduce bodies, or lower the tick rate.
+~ Framerate suddenly drops
+
+@tutorials/physics/interpolation/physics_interpolation_quick_start_guide
+! Turn on smooth motion in three steps.
+? Nothing looks smoother
+= Objects still move in `_process()`.
+> Move all gameplay movement to `_physics_process()`.
+
+@tutorials/physics/interpolation/physics_interpolation_introduction
+! Understand why physics and frames drift apart.
+? Movement stutters on a 144 Hz monitor
+= Physics updates 60 times a second, so some frames repeat a position.
+> Turn on physics interpolation.
+~ Physics ticks and rendered frames
+
+@tutorials/physics/interpolation/using_physics_interpolation
+! Use interpolation without streaks or lag.
+? An object streaks across the screen when it teleports
+= The engine smooths between the old and the new place.
+> Move it first, then call `reset_physics_interpolation()`.
+~ teleporting objects
+
+@tutorials/physics/interpolation/advanced_physics_interpolation
+! Handle cameras, mouse look and special cases.
+? The camera jitters behind the player
+= It follows the raw physics position.
+> Use `get_global_transform_interpolated()` in `_process()`, and turn off interpolation on the camera.
+~ Cameras
+? Looking around with the mouse feels delayed
+= The rotation is applied at the physics rate.
+> Turn the camera in `_process()` or on input, separate from the body.
+~ Mouse look
+
+@tutorials/physics/interpolation/2d_and_3d_physics_interpolation
+! Know what differs between 2D and 3D.
+? My 2D particles aren't smoothed
+= Only CPUParticles2D supports interpolation in 2D, not GPU particles.
+> Convert the node to CPUParticles2D and keep a backup of the original.
+~ 2D Particles
+
+@tutorials/ui/size_and_anchors
+! Make controls stay in place when the window changes size.
+? My UI is in the wrong place on another resolution
+= The control uses fixed offsets from the top left.
+> Choose an anchor preset such as Bottom Right or Full Rect.
+~ Anchor Presets
+? I can't change position or size
+= The parent is a Container and sets both.
+> Use size flags and minimum size, or move the control out of the container.
+
+@tutorials/ui/gui_containers
+! Let containers arrange your UI.
+? Children don't grow to fill the space
+= They aren't set to expand.
+> Tick Expand next to Fill in Container Sizing.
+~ Sizing options
+? A child is invisible in a container
+= Its size is 0.
+> Give it a Custom Minimum Size.
+~ Sizing options
+? The ScrollContainer doesn't scroll
+= The content isn't larger than the container.
+> Set the child to Expand, and give the content a larger minimum size.
+~ ScrollContainer
+
+@tutorials/ui/custom_gui_controls
+! Draw your own controls and handle their input.
+? My control is squashed in containers
+= It reports no minimum size.
+> Override `_get_minimum_size()`.
+~ Sizing
+? Clicks go through or never arrive
+= Mouse Filter is wrong.
+> Use Stop to catch clicks, Pass to share them, Ignore to let them through.
+~ Input
+
+@tutorials/ui/gui_navigation
+! Support keyboard and gamepad menus.
+? The gamepad does nothing in the menu
+= No control has focus.
+> Call `$StartButton.grab_focus()` when the menu opens.
+~ Necessary code
+? The arrow keys also move the player
+= Gameplay uses the built-in `ui_*` actions.
+> Create your own movement actions.
+~ Node settings
+
+@tutorials/ui/control_node_gallery
+! See every built-in control in one picture.
+? I can't find a control that does what I need
+= Many widgets are combinations of simple ones.
+> Search the Create Node window for Container, Button or Edit, or build your own from existing controls.
+
+@tutorials/ui/gui_skinning
+! Understand how themes style controls.
+? My theme works in one scene only
+= It is assigned to a node, not to the project.
+> Set it under GUI > Theme > Custom in the project settings.
+~ Customizing a project
+? A theme change doesn't affect one control
+= That control has its own override.
+> Clear it under Theme Overrides.
+~ Customizing a control
+
+@tutorials/ui/gui_using_theme_editor
+! Create and edit themes visually.
+? Button colours change but the background doesn't
+= The background is a StyleBox, not a colour.
+> Add a StyleBoxFlat for normal, hover and pressed.
+~ Theme types and items
+
+@tutorials/ui/gui_theme_type_variations
+! Style one kind of button differently.
+? The variation isn't used
+= The control doesn't name it.
+> Type its name in Theme Type Variation on the control.
+~ Using a type variation
+
+@tutorials/ui/gui_using_fonts
+! Load fonts and make text crisp at any size.
+? Some characters show as boxes
+= The font doesn't contain them.
+> Add fallback fonts such as Noto Sans for that script.
+~ Font fallbacks
+? Text is blurry when it's scaled
+= The glyphs are drawn at another size.
+> Change the font size instead of the node's scale, or use MSDF.
+~ MSDF font rendering
+? A pixel font looks smeared
+= Antialiasing and subpixel positioning are on.
+> Turn both off when importing, and use whole multiples of its base size.
+~ Antialiasing
+
+@tutorials/ui/bbcode_in_richtextlabel
+! Add colour, links, images and effects to text.
+? The tags appear as plain text
+= BBCode is off.
+> Turn on BBCode Enabled.
+~ Using BBCode
+? My appended text disappears
+= Setting `text` replaces everything added by code.
+> Use either `text` or `append_text()`, not both.
+~ Using push_
+? Links do nothing
+= Godot leaves the action to you.
+> Connect `meta_clicked` and call `OS.shell_open(str(meta))`.
+~ Handling :bbcode:`[url]` tag clicks
+? Players can add their own formatting in chat
+= Their text is read as BBCode.
+> Escape it by replacing `[` with `[lb]`.
+~ Handling user input safely
+
+@tutorials/ui/creating_applications
+! Build desktop tools instead of games.
+? The app uses the GPU all the time
+= It redraws every frame.
+> Turn on Low Processor Usage Mode.
+? Writing next to the program fails
+= Folders such as Program Files are read-only.
+> Save in `user://`.
+
+@tutorials/shaders/introduction_to_shaders
+! Learn what shaders are and what each processor function does.
+? My `light()` function is ignored
+= Vertex shading is on. It's the default on mobile.
+> Remove `vertex_lighting`, and check Force Vertex Shading in the project settings.
+~ Light processor
+? I need a value from the last frame
+= Shaders don't remember anything between frames.
+> Use a SubViewport, a DrawableTexture or a compute shader.
+
+@tutorials/shaders/your_first_shader/your_first_2d_shader
+! Write a CanvasItem shader and control it from code.
+? The shader has no effect
+= The material isn't on the node, or the shader type is wrong.
+> Add a ShaderMaterial under Material and start with `shader_type canvas_item;`.
+~ Your first CanvasItem shader
+? `set_shader_parameter()` changes nothing
+= The name differs from the uniform.
+> Use the exact name from the shader code.
+~ Interacting with shaders from code
+
+@tutorials/shaders/your_first_shader/your_first_3d_shader
+! Bend a plane into terrain with noise.
+? The surface stays flat
+= The mesh has too few points.
+> Raise Subdivide Width and Depth to 32 or more.
+~ Setting up
+? The hills have no shading
+= The normals still point straight up.
+> Use a normal map from the same noise, as the lesson shows.
+~ Interacting with light
+
+@tutorials/shaders/your_first_shader/your_second_3d_shader
+! Make animated water with fresnel and waves.
+? The water isn't see-through
+= Nothing writes to `ALPHA`.
+> Set `ALPHA`, and mix in the screen or depth texture.
+? Waves are cut off or shaded wrongly
+= The normals don't follow the new shape.
+> Calculate them from the height function.
+~ Advanced effects: waves
+
+@tutorials/shaders/shader_reference/shading_language
+! Look up types, uniforms, hints and syntax.
+? "Invalid arguments to operator" with a number
+= Integers aren't converted for you.
+> Write `2.0` instead of `2`.
+~ Casting
+? The colour uniform looks washed out
+= It's treated as linear.
+> Add `: source_color`.
+~ Using source_color
+? All instances change colour together
+= The uniform belongs to the shared material.
+> Use `instance uniform` and `set_instance_shader_parameter()`.
+~ Per-instance uniforms
+
+@tutorials/shaders/shader_reference/shader_functions
+! Look up every built-in shader function.
+? A vertex shader ignores the texture's mipmaps
+= `texture()` picks a level only in the fragment function.
+> Use `textureLod()`.
+~ Texture functions
+? Black or flickering pixels appear
+= A function received an invalid number, such as `sqrt(-1.0)` or a division by 0.
+> Clamp the input with `max(x, 0.0001)`.
+
+@tutorials/shaders/shader_reference/shader_preprocessor
+! Share code with `#include` and switch parts with `#if`.
+? "Redefinition of…"
+= The same file was included twice, or the name is already defined.
+> Wrap the include file in `#ifndef` and `#define`.
+~ #ifndef
+
+@tutorials/shaders/shader_reference/spatial_shader
+! Look up everything available in 3D shaders.
+? The object disappears when I write to POSITION
+= Culling uses the original bounds.
+> Raise Extra Cull Margin or set a custom AABB.
+~ Vertex built-ins
+? The object no longer casts a correct shadow
+= Writing `ALPHA` moves it to the transparent pass.
+> Use `ALPHA_SCISSOR_THRESHOLD`.
+~ Fragment built-ins
+
+@tutorials/shaders/shader_reference/canvas_item_shader
+! Look up everything available in 2D shaders.
+? Modulate no longer works
+= `COLOR` was overwritten.
+> Multiply it: `COLOR = texture(TEXTURE, UV) * COLOR;`.
+~ COLOR and TEXTURE
+? UV values jump on animated sprites
+= UV covers the whole sheet or atlas.
+> Use `REGION_RECT` to work inside the current frame.
+~ Fragment built-ins
+
+@tutorials/shaders/shader_reference/particle_shader
+! Look up everything available in particle shaders.
+? Particles pile up at the origin
+= Nothing sets a velocity or position.
+> Set `VELOCITY` and `TRANSFORM` in `start()`.
+~ Start built-ins
+
+@tutorials/shaders/shader_reference/sky_shader
+! Look up everything available in sky shaders.
+? The sky slows the game down
+= The reflection map is redrawn whenever the sky changes.
+> Avoid `TIME` in the radiance pass, or lower the radiance size.
+
+@tutorials/shaders/shader_reference/fog_shader
+! Look up everything available in fog shaders.
+? The fog volume is invisible
+= Volumetric fog is off, or the renderer isn't Forward+.
+> Turn it on in the Environment. Set Density to 0 there for local fog only.
+
+@tutorials/shaders/shader_reference/texture_blit_shader
+! Look up everything available in texture blit shaders.
+? Edges look dark after blitting
+= There is no premultiplied alpha mode.
+> Use straight alpha textures.
+~ Render modes
+
+@tutorials/shaders/visual_shaders
+! Build shaders by connecting nodes.
+? The preview is right but the object isn't
+= The shader's mode doesn't fit the node.
+> Choose Spatial for 3D or CanvasItem for 2D.
+~ Creating a VisualShader
+
+@tutorials/shaders/compute_shaders
+! Run your own calculations on the GPU.
+? `create_local_rendering_device()` returns null
+= Compatibility and headless mode have no RenderingDevice.
+> Use Forward+ or Mobile.
+~ Create a local RenderingDevice
+? The results are wrong or shifted
+= The buffer layout differs, often because of `vec3` padding.
+> Use `std430` and `vec4`, and match the byte order.
+~ Provide input data
+? Memory grows each time I run it
+= GPU resources aren't freed automatically.
+> Call `free_rid()` for buffers, pipelines and shaders.
+~ Freeing memory
+
+@tutorials/shaders/screen-reading_shaders
+! Read the screen, depth and normals in shaders.
+? `SCREEN_TEXTURE` isn't declared
+= It was removed in Godot 4.
+> Declare `uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;`.
+~ Screen texture
+? Two overlapping effects don't see each other
+= The screen is copied once per frame.
+> Put a BackBufferCopy between them.
+~ Back-buffer logic
+? The normal-roughness texture is empty
+= It needs Forward+.
+> Switch the renderer, or use the depth texture.
+~ Normal-roughness texture
+
+@tutorials/shaders/converting_glsl_to_godot_shaders
+! Port shaders from GLSL and Shadertoy.
+? The image is upside down
+= The y axis of UV points the other way.
+> Use `UV.y = 1.0 - UV.y`.
+~ Coordinates
+? `iTime` and `iResolution` are unknown
+= Those are Shadertoy names.
+> Use `TIME` and `1.0 / SCREEN_PIXEL_SIZE`.
+~ Shadertoy
+
+@tutorials/shaders/shaders_style_guide
+! Format shaders consistently.
+? A comment above a uniform isn't shown as a tooltip
+= Tooltips need documentation comments.
+> Use `/** … */` right above the uniform.
+~ Documentation comments
+
+@tutorials/shaders/using_viewport_as_texture
+! Draw a scene into a texture and put it on an object.
+? The texture is empty or purple
+= The SubViewport isn't rendered yet, or its size is 0.
+> Set a size and choose Update Mode Always.
+~ Setting up the SubViewport
+? "Path to node is invalid" on a ViewportTexture
+= The scene isn't loaded when the path is read.
+> Turn on Local to Scene for the material, or set the texture in `_ready()`.
+~ Applying the texture
+
+@tutorials/shaders/custom_postprocessing
+! Add screen effects with a CanvasLayer.
+? The effect covers the UI too
+= The UI is on a lower or equal layer.
+> Put the UI on a CanvasLayer with a higher number.
+~ Single pass
+
+@tutorials/shaders/advanced_postprocessing
+! Build effects that use depth.
+? The effect disappears when the camera moves
+= The quad is culled.
+> Give it a very large custom AABB or cull margin, and make it a child of the camera.
+~ Full screen quad
+? The depth seems reversed
+= Godot uses reversed depth: 1 is near and 0 is far.
+> Adjust the comparison, or rebuild the linear depth.
+~ Depth texture
+
+@tutorials/shaders/making_trees
+! Make leaves sway in the wind.
+? The trunk moves too
+= The vertex colours aren't painted.
+> Paint black where nothing should move.
+~ Paint with vertex colors
+
+@tutorials/rendering/renderers
+! Choose between Forward+, Mobile and Compatibility.
+? Some effects vanish after I switch
+= Not every renderer supports every feature.
+> Check the feature table before you decide.
+~ Feature comparison
+? The web build looks different from the desktop build
+= The web always uses Compatibility.
+> Develop with Compatibility if the web is your target.
+~ Choosing a renderer
+
+@tutorials/rendering/multiple_resolutions
+! Make the game look right on any screen.
+? There are black bars at the sides
+= Aspect is set to Keep.
+> Use Expand and anchor the UI.
+~ Stretch Aspect
+? Pixel art looks uneven
+= The image is scaled by a fraction.
+> Set Stretch Mode to viewport and Scale Mode to integer.
+~ Stretch Scale Mode
+? UI is tiny on a 4K display
+= Stretch is disabled.
+> Use `canvas_items`, or raise the scale factor.
+~ hiDPI support
+
+@tutorials/rendering/viewports
+! Use SubViewports for minimaps, split screen and captures.
+? The captured image is empty
+= The frame isn't drawn yet.
+> Use `await RenderingServer.frame_post_draw` first.
+~ Capture
+? The SubViewport shows nothing in 3D
+= It has no Camera3D of its own.
+> Add a camera inside it.
+~ Cameras
+? UI inside the SubViewport doesn't react
+= Input isn't forwarded.
+> Put it in a SubViewportContainer, or call `push_input()`.
+~ Input
+
+@tutorials/rendering/jitter_stutter
+! Tell jitter, stutter and lag apart, and fix each.
+? The game stutters only the first time an effect appears
+= Its shader is compiled at that moment.
+> Load or show effects early. See the page on pipeline compilation.
+~ Stutter
+? The character shakes slightly all the time
+= Physics steps and frames don't line up.
+> Turn on physics interpolation.
+~ Jitter
+? Controls feel slow
+= V-Sync and frame queues add delay.
+> Try Mailbox V-Sync or none, and raise the physics tick rate.
+~ Input lag
+
+@tutorials/rendering/compositor
+! Insert your own render passes.
+? The effect never runs
+= The project uses Compatibility, or the callback type is wrong.
+> Use Forward+ or Mobile, and set `effect_callback_type`.
+~ Compositor effects
+? The game crashes at random
+= The render code runs on another thread and shares data without protection.
+> Guard shared variables with a Mutex.
+
+@tutorials/rendering/drawable_textures
+! Paint onto textures while the game runs.
+? The painting lands in the wrong place
+= Blit rectangles use texture pixels, not world units.
+> Convert the UV to pixels by multiplying it with the texture size.
+~ Example 1: Simple painting
+
+@tutorials/rendering/texture_streaming
+! Load only the texture detail you need.
+? Textures stay blurry
+= The memory budget is too small.
+> Raise it, and watch the VRAM monitor.
+~ The memory budget
+? My project behaves differently after an update
+= The feature is experimental.
+> Test streaming again after every engine upgrade.
+
+@tutorials/rendering/hdr_output
+! Show brighter highlights on HDR screens.
+? The HDR option has no effect
+= Android, X11 and the web aren't supported, or HDR is off in the system.
+> Turn on HDR in the operating system. On Linux, use Wayland.
+~ Enabling HDR output
+? The UI is too bright
+= White is shown at the screen's full power.
+> Set the reference white luminance.
+~ Reference white luminance

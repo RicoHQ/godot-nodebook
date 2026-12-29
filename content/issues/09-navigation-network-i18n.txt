@@ -1,0 +1,253 @@
+@tutorials/navigation/navigation_introduction_2d
+! Get a character to walk to a point in 2D.
+? The path is empty on the first frame
+= The navigation map isn't ready yet.
+> Wait with `await get_tree().physics_frame` before setting a target.
+~ Setup for 2D scene
+? The character gets stuck on corners
+= The navigation mesh reaches right up to the walls.
+> Raise Agent Radius and bake again.
+
+@tutorials/navigation/navigation_introduction_3d
+! Get a character to walk to a point in 3D.
+? The agent doesn't move
+= NavigationAgent3D only calculates. It never moves the parent.
+> Set velocity towards `get_next_path_position()` and call `move_and_slide()`.
+~ Setup for 3D scene
+? The path is empty
+= The region has no baked mesh, or the map hasn't synchronised.
+> Bake the NavigationMesh and wait one physics frame.
+
+@tutorials/navigation/navigation_using_navigationservers
+! Understand when navigation changes take effect.
+? A change I just made is ignored
+= Changes apply after the next physics frame.
+> Wait for `map_changed`, or one physics frame.
+~ Waiting for synchronization
+
+@tutorials/navigation/navigation_using_navigationmaps
+! Separate agents and regions with maps.
+? Agents ignore a region
+= They are on different maps.
+> Compare the result of `get_navigation_map()` on both.
+
+@tutorials/navigation/navigation_using_navigationregions
+! Add walkable areas and set their costs.
+? The region is wrong after I scale the node
+= Navigation meshes have no scale.
+> Change the source geometry and bake again.
+
+@tutorials/navigation/navigation_using_navigationmeshes
+! Bake navigation meshes in the editor and at runtime.
+? The baked mesh is empty
+= No geometry was found, or the ceiling is too low for Agent Height.
+> Check Parsed Geometry Type and the source group.
+~ common problems
+? The game freezes while baking
+= Reading visual meshes stops the GPU.
+> Parse collision shapes and bake on a background thread.
+~ common problems
+? The mesh floats above the floor or misses stairs
+= The cells are too coarse, or Agent Max Climb is too low.
+> Lower Cell Height and raise Max Climb.
+
+@tutorials/navigation/navigation_using_navigationpaths
+! Ask for a path and follow it.
+? The path stops halfway
+= The target lies on an island that isn't connected.
+> Connect the meshes, or add a NavigationLink.
+
+@tutorials/navigation/navigation_using_navigationpathqueryobjects
+! Fine-tune path queries.
+? The path zigzags
+= Path postprocessing is set to edge-centred or none.
+> Use the corridor funnel for normal walking.
+~ Path postprocessing options
+
+@tutorials/navigation/navigation_using_navigationagents
+! Use agents for pathfinding and avoidance.
+? The agent dances around its target
+= It passes the point in one step.
+> Raise Target Desired Distance and Path Desired Distance.
+~ common problems
+? Agents don't avoid each other
+= Avoidance is off, or the safe velocity isn't used.
+> Turn it on, set `velocity`, and move in `velocity_computed`.
+~ NavigationAgent Avoidance
+? The agent turns back when I update the target
+= The path is recalculated every frame.
+> Update it a few times per second.
+~ common problems
+
+@tutorials/navigation/navigation_using_navigationobstacles
+! Block areas or push agents away.
+? Agents still plan paths through the obstacle
+= Obstacles affect avoidance only, unless they are used in baking.
+> Turn on Affect Navigation Mesh and bake again.
+~ Obstacles and navigation mesh
+? A moving obstacle traps agents
+= Static vertices were moved every frame.
+> Use a radius for moving obstacles.
+~ Dynamic avoidance obstacles
+
+@tutorials/navigation/navigation_using_navigationlinks
+! Connect areas with jumps, ladders and teleporters.
+? The agent walks through the air across the link
+= A link only connects the path. It doesn't add any movement.
+> React to `link_reached` and play your jump there.
+
+@tutorials/navigation/navigation_using_navigationlayers
+! Let some agents use areas that others can't.
+? Changing layers has no effect on the current path
+= Only new queries use the new layers.
+> Set the target again.
+
+@tutorials/navigation/navigation_debug_tools
+! See meshes, paths and avoidance.
+? The debug display is missing in the export
+= It exists only in debug builds.
+> Test in the editor or with a debug export.
+
+@tutorials/navigation/navigation_connecting_navmesh
+! Join separate navigation meshes.
+? Two neighbouring regions don't connect
+= Their edges don't match exactly.
+> Line up the vertices, or raise Edge Connection Margin.
+
+@tutorials/navigation/navigation_different_actor_types
+! Support small and large actors.
+? Large enemies get stuck in narrow doors
+= They use the mesh made for small ones.
+> Bake one mesh per size, each on its own map.
+
+@tutorials/navigation/navigation_different_actor_locomotion
+! Support walking, crouching and crawling.
+? The agent keeps its old route after crouching
+= The map switch takes effect at the next synchronisation.
+> Change the map, wait one physics frame, then set the target.
+
+@tutorials/navigation/navigation_different_actor_area_access
+! Open and close areas per actor.
+? An agent still walks through a locked door
+= Its path was made before the door closed.
+> Ask for a new path when access changes.
+
+@tutorials/navigation/navigation_optimizing_performance
+! Find out which part of navigation is slow.
+? Many agents cause frame drops
+= They all ask for a path in the same frame.
+> Spread the queries over several frames.
+~ NavigationAgent path queries
+? Baking takes very long
+= Detailed visual meshes are used as the source.
+> Use simple collision shapes and larger cells.
+~ navigation mesh baking
+
+@tutorials/networking/high_level_multiplayer
+! Connect players and call functions across the network.
+? RPCs don't arrive
+= The node path or the RPC configuration differs between peers.
+> Give the nodes the same names on every peer, and the same `@rpc` lines.
+~ Remote procedure calls
+? Clients can't call my function
+= Only the authority may by default.
+> Use `@rpc("any_peer")` and check the sender.
+~ Remote procedure calls
+? Friends can't join over the internet
+= The host's router blocks the port.
+> Forward the UDP port, or use a dedicated server or a relay.
+~ Hosting considerations
+? Players can cheat
+= The server trusts what clients send.
+> Send inputs and let the server decide the result.
+~ Secure multiplayer design
+
+@tutorials/networking/http_request_class
+! Call web APIs with HTTPRequest.
+? ERR_BUSY on the second request
+= One node handles one request at a time.
+> Wait for `request_completed`, or create another node.
+~ Scripting the request
+? It works in the editor but not on Android
+= The Internet permission is missing.
+> Turn it on in the export preset.
+? It fails in the browser
+= The server doesn't allow requests from your page (CORS).
+> Change the server's headers, or go through your own server.
+
+@tutorials/networking/http_client_class
+! Control HTTP step by step.
+? The status never changes
+= The client only works when polled.
+> Call `poll()` in a loop with a short delay.
+
+@tutorials/networking/ssl_certificates
+! Use TLS with your own certificates.
+? "TLS handshake error" with a self-signed certificate
+= The client doesn't trust it.
+> Pass the certificate through `TLSOptions.client()`. Use it for testing only.
+~ Generate a self-signed certificate
+
+@tutorials/networking/websocket
+! Talk to servers with WebSockets.
+? The connection never opens
+= The socket isn't polled.
+> Call `socket.poll()` every frame.
+~ Minimal client example
+? It fails on an HTTPS page
+= Browsers block insecure connections there.
+> Use `wss://`.
+
+@tutorials/networking/webrtc
+! Connect players directly to each other.
+? "No default WebRTC extension configured"
+= Native platforms need a plugin.
+> Install the webrtc-native extension.
+~ Using WebRTC in Godot
+? It works at home but not over the internet
+= Some routers prevent direct connections.
+> Set up STUN, and a TURN server as a fallback.
+
+@tutorials/i18n/internationalizing_games
+! Translate text and adapt layouts.
+? Text stays as the key
+= The translation isn't registered, or the key differs.
+> Add it in Project Settings > Localization and compare the keys exactly.
+~ Configuring the imported translation
+? Long translations are cut off
+= The control has a fixed size.
+> Use containers and automatic wrapping.
+~ Making controls resizable
+? A player's name gets translated
+= Auto Translate works on every label.
+> Turn it off for that node.
+~ Converting keys to text
+
+@tutorials/i18n/localization_using_spreadsheets
+! Keep translations in a CSV file.
+? Accents and other scripts are broken
+= Excel saved the file in another encoding.
+> Save as UTF-8 with LibreOffice or Google Sheets.
+? Text after a comma is missing
+= Commas separate columns.
+> Put the text in double quotes.
+~ Formatting
+
+@tutorials/i18n/localization_using_gettext
+! Use PO files with translators.
+? New texts are missing from the PO file
+= The template wasn't generated again.
+> Update the POT file, then merge it with `msgmerge`.
+~ Updating message files
+
+@tutorials/i18n/locales
+! Look up language, script and country codes.
+? My language code isn't used
+= It isn't in the list, or it has the wrong form.
+> Use the form `pt_BR`, with an underscore.
+
+@tutorials/i18n/pseudolocalization
+! Find untranslated text and tight layouts early.
+? Some texts don't change
+= They aren't connected to the translation system.
+> Wrap them in `tr()`, or check Auto Translate.

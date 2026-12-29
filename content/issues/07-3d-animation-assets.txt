@@ -1,0 +1,675 @@
+@tutorials/3d/introduction_to_3d
+! Move around the 3D workspace and learn its axes and units.
+? My model is huge or tiny
+= Godot uses metres. The model was made or exported in other units.
+> Apply the scale in your 3D program and export again, or set the Root Scale on import.
+~ Coordinate system
+? The running scene is dark although the editor looks fine
+= The preview sun and environment exist only in the editor.
+> Use the menu next to the sun and globe icons to add both to the scene.
+~ Preview environment and light
+? I can't find my object in the view
+= The camera is far away from it.
+> Select it and press F to focus on it.
+~ Navigating the 3D environment
+
+@tutorials/3d/using_transforms
+! Rotate objects without fighting Euler angles.
+? The camera rolls sideways when I look around
+= Yaw and pitch are applied in the wrong order on one node.
+> Rotate the body on Y and the camera on X, or rebuild the basis every frame in that order.
+~ Axis order
+? The object shrinks or skews after many rotations
+= Rounding errors add up in the basis.
+> Call `transform = transform.orthonormalized()`, then apply the scale again.
+~ Precision errors
+? "The Basis must be normalized in order to be cast to a Quaternion"
+= The basis contains a scale.
+> Use `basis.orthonormalized().get_rotation_quaternion()`.
+~ Interpolating with quaternions
+
+@tutorials/3d/3d_rendering_limitations
+! Recognise limits such as banding, z-fighting and transparency sorting.
+? Two surfaces flicker where they touch
+= They have almost the same depth (z-fighting).
+> Move them apart, or raise the camera's Near value.
+~ Depth buffer precision
+? Transparent objects are drawn in the wrong order
+= They are sorted by object, not by pixel.
+> Use alpha scissor or alpha hash, or set Render Priority or Sorting Offset.
+~ Transparency sorting
+? The sky shows visible bands
+= The display has too few colour steps.
+> Turn on Use Debanding under Anti Aliasing in the project settings.
+~ Color banding
+? A texture is black on some phones
+= It is larger than the GPU's limit, often 4096 by 4096.
+> Use a smaller size limit when importing.
+~ Texture size limits
+
+@tutorials/3d/standard_material_3d
+! Set up physically based materials.
+? The whole object looks see-through or sorts badly
+= Alpha transparency is on for a material that doesn't need it.
+> Turn it off, or use Alpha Scissor for leaves and fences.
+~ Transparency
+? Metal objects look black
+= Metals show reflections, and there is nothing to reflect.
+> Add a sky or a ReflectionProbe.
+~ Metallic
+? Bumps look like dents
+= The normal map uses the DirectX format.
+> Flip its green channel on import.
+~ Normal map
+? Changing one object's colour changes several
+= They share the material.
+> Make it unique, or use Material Override or an instance uniform.
+
+@tutorials/3d/3d_text
+! Choose between Label3D, TextMesh and a projected label.
+? Label3D text is blurry up close
+= The font is drawn at a small size and scaled up.
+> Raise Font Size and lower Pixel Size.
+~ Label3D
+? Text doesn't cast a shadow
+= Label3D can't cast shadows properly.
+> Use TextMesh.
+~ Label3D
+
+@tutorials/3d/lights_and_shadows
+! Place lights and tune their shadows.
+? Striped patterns appear on lit surfaces
+= Shadow acne: the bias is too low.
+> Raise Normal Bias a little, then Bias.
+~ Tweaking shadow bias
+? Shadows float away from the object
+= Peter-panning: the bias is too high.
+> Lower Bias and use Normal Bias instead.
+~ Tweaking shadow bias
+? Sun shadows look blocky
+= One shadow map covers too large an area.
+> Lower Max Distance on the DirectionalLight3D before raising the resolution.
+~ Directional shadow mapping
+? Some lights turn off as the camera moves
+= Too many lights hit one mesh (Mobile, Compatibility), or the cluster limit is reached (Forward+).
+> Split up big meshes and shorten the lights' ranges.
+~ Light number limits
+
+@tutorials/3d/using_decals
+! Project dirt, bullet holes and shadows onto surfaces.
+? The decal doesn't show
+= The surface isn't inside its box, the cull mask excludes it, or the surface already has 8 decals (Mobile, Compatibility).
+> Make the box cut through the surface, check the cull mask, and remove extra decals.
+~ Creating decals
+? The decal is stretched on walls
+= It projects downwards.
+> Rotate it so its Y axis faces the wall, or raise Normal Fade.
+~ Parameters
+
+@tutorials/3d/physical_light_and_camera_units
+! Use real-world light values and camera settings.
+? Everything became white or black
+= The old light energy values no longer fit.
+> Set real lux and lumen values, and add CameraAttributesPhysical with matching exposure.
+~ Setting up physical light units
+
+@tutorials/3d/using_trail_3d
+! Draw ribbons behind moving objects.
+? The trail stays visible after the object stops
+= It is limited by length, so nothing removes it when there is no movement.
+> Set Limit Mode to time.
+~ Limit Mode
+? The width curve or gradient looks wrong
+= The trail has too few sections.
+> Lower Min Section Length.
+~ Min Section Length
+
+@tutorials/3d/high_dynamic_range
+! Understand how light values are turned into screen colours.
+? A colour picked in a shader looks too bright or washed out
+= sRGB values are read as linear.
+> Add the `source_color` hint to colour and albedo uniforms.
+~ sRGB transfer function
+
+@tutorials/3d/environment_and_post_processing
+! Set the sky, fog, glow, tone mapping and colour correction.
+? Changing the environment has no effect
+= A camera has its own Environment, or there are several WorldEnvironment nodes.
+> Keep one WorldEnvironment and clear the camera's Environment property.
+~ Environment
+? Glow doesn't show on my emissive object
+= Its brightness doesn't pass the glow threshold.
+> Raise the emission energy above 1, or lower HDR Threshold.
+~ Glow
+? SSAO, SSR or SSIL options do nothing
+= SSR and SSIL need Forward+. SSAO works in Forward+ and Compatibility, but not in Mobile.
+> Check the renderer comparison table and switch if you can.
+
+@tutorials/3d/volumetric_fog
+! Add fog that reacts to light, and local fog volumes.
+? There is no fog
+= The project uses Mobile or Compatibility.
+> Switch to Forward+, or fake it with transparent quads.
+? The fog flickers or leaves trails
+= Temporal reprojection mixes old frames.
+> Lower Temporal Reprojection Amount, or set fast lights' Volumetric Fog Energy to 0.
+~ Volumetric fog properties
+
+@tutorials/3d/3d_antialiasing
+! Choose the right anti-aliasing for your game.
+? The TAA or FSR2 option does nothing
+= Both need the Forward+ renderer.
+> Use MSAA, which works in every renderer.
+? TAA leaves ghost trails
+= Moving objects have no motion vectors, for example with custom vertex shaders.
+> Use MSAA or SMAA, or keep vertex animation subtle.
+~ Temporal antialiasing
+? Leaves and fences are still jagged with MSAA
+= MSAA smooths geometry edges only.
+> Turn on Alpha Antialiasing in the material.
+~ Multisample antialiasing
+
+@tutorials/3d/using_multi_mesh_instance
+! Scatter thousands of meshes over a surface.
+? Instances float or point in the wrong direction
+= The source mesh has another up axis, or the target is scaled.
+> Set Mesh Up Axis in the populate window and apply the scale of the surface.
+~ MultiMesh settings
+
+@tutorials/3d/mesh_lod
+! Let Godot simplify distant meshes for you.
+? LOD never kicks in for my model
+= OBJ files imported as a mesh don't get LODs.
+> Use glTF, or change the import type to Scene.
+~ Generating mesh LOD
+? I can see the mesh change shape
+= The threshold is too aggressive.
+> Lower Mesh LOD Threshold Pixels, or raise LOD Bias on that object.
+~ Configuring mesh LOD
+
+@tutorials/3d/visibility_ranges
+! Swap detailed objects for simple ones at a distance.
+? Objects pop in and out at the edge
+= There is no margin.
+> Set Begin or End Margin above 0 and choose a fade mode.
+~ Fade mode
+
+@tutorials/3d/occlusion_culling
+! Skip objects that are hidden behind walls.
+? There is no speed gain
+= Occlusion Culling is off in the project settings, or the level is too open.
+> Turn it on under Rendering > Occlusion Culling and check the result in the debug view.
+~ Setting up occlusion culling
+? Visible objects disappear
+= The occluder is larger than the real wall.
+> Shrink the occluder or bake it again.
+~ Previewing occlusion culling
+
+@tutorials/3d/resolution_scaling
+! Render 3D at a lower resolution to gain speed.
+? Performance hardly changes
+= The CPU is the bottleneck, not the GPU.
+> Profile the game and reduce scripts, physics or draw calls instead.
+~ Troubleshooting
+? The UI gets blurry too
+= You are changing the stretch scale instead of the 3D scale.
+> Use Scaling 3D > Scale. It leaves 2D alone.
+
+@tutorials/3d/variable_rate_shading
+! Shade less important screen areas with less detail.
+? VRS makes no difference
+= The GPU doesn't support it, or you use Compatibility.
+> Check your hardware, and use Forward+ or Mobile.
+~ Hardware support
+
+@tutorials/3d/csg_tools
+! Block out levels with boolean shapes.
+? "CSG … mesh is not manifold"
+= A custom mesh has holes or doubled edges.
+> Close the mesh in Blender, or use Godot's primitive shapes.
+~ Custom meshes
+? Moving CSG nodes in the game is slow
+= The whole shape is rebuilt with each change.
+> Convert finished parts to a MeshInstance3D.
+~ Converting to MeshInstance3D
+
+@tutorials/3d/using_gridmaps
+! Build 3D levels from a tile library.
+? The player falls through the tiles
+= The meshes in the library have no collision shape.
+> Add a StaticBody3D with a shape under each mesh and export the library again.
+~ Collisions
+? My changes to the tile scene don't show up
+= The library is a separate exported copy.
+> Export it again with Merge With Existing.
+~ Exporting the MeshLibrary
+? Agents get stuck between cells
+= The navigation cell size doesn't match the map's.
+> Use the same Cell Size in both.
+~ NavigationMeshes
+
+@tutorials/3d/spring_arm
+! Build a third-person camera that avoids walls.
+? The camera jumps close to the player
+= The spring arm hits the player's own collision shape.
+> Call `add_excluded_object(player.get_rid())`, or use another collision layer.
+~ Setting up the spring arm
+
+@tutorials/3d/global_illumination/introduction_to_global_illumination
+! Choose a technique for bounced light.
+? I don't know which one to use
+= Each trades quality, speed and flexibility.
+> Static levels: LightmapGI. Large outdoor worlds: SDFGI. Small dynamic rooms: VoxelGI. Low-end devices: lightmaps or fake lights.
+~ Which global illumination technique
+
+@tutorials/3d/global_illumination/using_voxel_gi
+! Add real-time bounced light to rooms.
+? Light leaks through walls
+= The walls are thinner than a voxel.
+> Make them thicker, or raise the number of subdivisions.
+~ Reducing VoxelGI light leaks
+? Baking has no effect on some objects
+= Their Global Illumination mode isn't Static.
+> Set it to Static in the Inspector or the Import dock.
+~ Setting up VoxelGI
+
+@tutorials/3d/global_illumination/using_sdfgi
+! Light large worlds without baking.
+? Light builds up slowly when the camera moves fast
+= New areas need several frames to converge.
+> Lower Frames To Converge, or hide fast jumps with a fade.
+~ SDFGI caveats
+? Moving objects don't cast bounced light
+= SDFGI only takes in static objects and lights set to do so.
+> Use small extra lights for dynamic objects.
+~ SDFGI interaction
+
+@tutorials/3d/global_illumination/using_lightmap_gi
+! Bake high-quality light for static levels.
+? "No meshes to bake"
+= The meshes aren't Static or have no UV2.
+> Set Global Illumination to Static Lightmaps on import, or use Mesh > Unwrap UV2.
+~ Setting up
+? Dark or bright seams appear
+= The lightmap UVs overlap or are too small.
+> Raise the texel density or fix UV2 in your 3D program.
+~ Checking UV2
+? Baking is not available
+= It needs a RenderingDevice renderer, and it doesn't work in the web editor.
+> Bake on a desktop with Forward+ or Mobile. The result can be displayed anywhere.
+~ Baking
+
+@tutorials/3d/global_illumination/reflection_probes
+! Add local reflections to rooms.
+? Reflections don't line up with the room
+= The probe reflects as if everything were far away.
+> Turn on Box Projection and fit the size to the room.
+~ ReflectionProbe properties
+? The probe doesn't update
+= Update Mode is Once.
+> Move the probe slightly, or use Always for dynamic scenes, which costs more.
+~ ReflectionProbe properties
+
+@tutorials/3d/global_illumination/faking_global_illumination
+! Imitate bounced light with cheap extra lights.
+? The fake light makes a second highlight
+= It has specular light.
+> Set Specular to 0 and turn off its shadow.
+
+@tutorials/3d/particles/creating_a_3d_particle_system
+! Create your first 3D particle effect.
+? Nothing is emitted
+= A process material or a mesh in Draw Pass 1 is missing.
+> Assign both, and set the mesh material to Billboard > Particle Billboard.
+~ Draw passes
+
+@tutorials/3d/particles/properties
+! Control amount, timing, collision and drawing.
+? Particles disappear when I look away from the centre
+= The visibility box is too small.
+> Use GPUParticles3D > Generate Visibility AABB.
+~ Drawing properties
+? Particles pass through thin walls
+= They move too far in each step.
+> Raise Fixed FPS or make the collider thicker.
+~ Collision properties
+
+@tutorials/3d/particles/process_material_properties
+! Shape movement, scale and colour over time.
+? The colour setting has no effect
+= The mesh material ignores vertex colours.
+> Turn on Vertex Color > Use as Albedo in that material.
+~ Color
+? Particles don't turn in their direction of flight
+= Align Y is off.
+> Turn on Particle Flags > Align Y.
+~ Particle flags
+
+@tutorials/3d/particles/subemitters
+! Let particles spawn other particles.
+? The sub-emitter doesn't fire
+= Its Amount is too low, or no emission mode is chosen.
+> Pick At End, At Collision or Constant, and raise the amount on the sub-emitter.
+~ Emitter mode
+
+@tutorials/3d/particles/trails
+! Give particles a tail.
+? No trails are visible
+= Trails need Forward+ or Mobile, a trail mesh, and the material option.
+> Use RibbonTrailMesh or TubeTrailMesh and turn on Use Particle Trails in its material.
+
+@tutorials/3d/particles/turbulence
+! Add swirling motion.
+? Turbulence does nothing
+= It only changes existing movement.
+> Give the particles an initial velocity or gravity.
+? The frame rate drops on phones
+= 3D noise is expensive.
+> Leave turbulence off for mobile and web.
+
+@tutorials/3d/particles/attractors
+! Pull or push particles with invisible shapes.
+? Particles ignore the attractor
+= Attractor Interaction is off, or the cull masks differ.
+> Turn it on in the process material and compare the masks.
+~ Common properties
+
+@tutorials/3d/particles/collision
+! Make particles bounce off the world.
+? Particles still fall through the floor
+= Particle collision doesn't use physics bodies.
+> Add a GPUParticlesCollision node and set Collision Mode in the process material.
+~ Common properties
+? The height field doesn't follow moved objects
+= When Moved refers to the height field node, not the meshes.
+> Use Always, or move the node.
+~ Height field collision
+
+@tutorials/3d/particles/complex_shapes
+! Emit from the surface of a mesh.
+? I can choose only one mesh as the source
+= Each system takes a single source.
+> Join the meshes, or use several particle systems.
+
+@tutorials/3d/procedural_geometry/arraymesh
+! Build meshes from arrays.
+? The mesh is invisible from one side
+= The vertices are in the wrong order. Godot uses clockwise winding for front faces.
+> Swap two indices of each triangle.
+? An array size error appears
+= The arrays don't have the same number of vertices. Tangents need four values each.
+> Compare the sizes before calling `add_surface_from_arrays()`.
+~ Setting up the ArrayMesh
+
+@tutorials/3d/procedural_geometry/meshdatatool
+! Edit the vertices and faces of an existing mesh.
+? `create_from_surface()` fails
+= The mesh isn't an ArrayMesh made of triangles.
+> Convert primitives with SurfaceTool first.
+
+@tutorials/3d/procedural_geometry/surfacetool
+! Build meshes step by step.
+? The colour or UV is missing on some vertices
+= Attributes must be set before `add_vertex()`.
+> Set them first, then add the vertex.
+? The lighting looks flat or black
+= There are no normals.
+> Call `generate_normals()` before `commit()`.
+
+@tutorials/3d/procedural_geometry/immediatemesh
+! Draw simple geometry that changes every frame.
+? The game slows down with a complex mesh
+= ImmediateMesh is meant for small shapes.
+> Use ArrayMesh for anything large.
+
+@tutorials/animation/introduction
+! Create, loop and autoplay your first animation.
+? Animated values stay changed in the editor
+= There is no RESET track.
+> Create RESET when Godot asks. It stores the default pose.
+~ Using RESET tracks
+? The animation overrides my script
+= Both change the same property.
+> Animate a child node, or stop the player before the script takes over.
+? "Animation not found"
+= The name is wrong, or it belongs to a named library.
+> Use `library/animation`, and check the spelling.
+~ Managing animation libraries
+
+@tutorials/animation/animation_track_types
+! Pick the right track for values, sounds, methods and curves.
+? My method isn't called in the preview
+= Method tracks don't run in the editor, for safety.
+> Test it in the running game.
+~ Call Method Track
+? Bezier tracks don't blend
+= AnimationTree can't blend them with property tracks.
+> Convert them to property tracks.
+~ Bezier Curve Track
+
+@tutorials/animation/cutout_animation
+! Animate a character made of separate parts.
+? Limbs turn around the wrong point
+= The pivot is in the centre of the image.
+> Move the pivot to the joint with the pivot tool, or change Offset.
+~ Adjusting the pivot
+? An arm should be in front but is behind the body
+= Children are drawn in tree order.
+> Use a RemoteTransform2D, or change Z Index.
+~ RemoteTransform2D node
+
+@tutorials/animation/2d_skeletons
+! Bend 2D images with bones.
+? I can't paint bone weights
+= The polygon isn't linked to the skeleton.
+> Set the Skeleton property, then click Sync Bones to Polygon.
+~ Deforming the polygons
+? The image tears when it bends
+= There are too few points inside the polygon.
+> Add internal vertices around the joint and split it into sensible polygons.
+~ Internal vertices
+
+@tutorials/animation/animation_tree
+! Blend animations with trees and state machines.
+? The AnimationTree does nothing
+= Active is off, or Anim Player isn't set.
+> Set both in the Inspector.
+~ Creating a tree
+? `travel()` does nothing
+= The states aren't connected, or the machine isn't running.
+> Connect them, or call `start()` first.
+~ StateMachine travel
+? "Invalid set index" when I change a parameter
+= The path is wrong.
+> Hover the property in the Inspector and copy its path, such as `parameters/Blend/blend_amount`.
+~ Controlling from code
+
+@tutorials/animation/playing_videos
+! Play Ogg Theora videos.
+? My MP4 isn't recognised
+= The engine plays only Ogg Theora (`.ogv`) by default.
+> Convert it with FFmpeg, as described on this page.
+~ Supported playback formats
+? The video stutters
+= It is decoded on the CPU.
+> Lower the resolution or frame rate.
+~ Video decoding conditions
+? Looping leaves a gap or stops
+= Loop isn't on.
+> Turn on Loop in VideoStreamPlayer.
+~ Looping a video
+
+@tutorials/animation/creating_movies
+! Record your project to a video file.
+? No video file is created
+= Movie Maker mode is off, or there is no output path.
+> Click the film icon at the top right and set Movie File in the project settings.
+~ Enabling Movie Maker mode
+? The recording runs slower than real time
+= Every frame is rendered and saved completely.
+> This is normal. The finished video plays at the right speed.
+? The video is unusable after a crash
+= AVI and OGV files must be closed properly.
+> Quit with `get_tree().quit()` or F8, or record as a PNG sequence.
+~ Quitting Movie Maker mode
+
+@tutorials/audio/audio_buses
+! Route sounds through buses and control their volume.
+? The volume slider feels wrong
+= Decibels aren't linear.
+> Use `linear_to_db(slider.value)`, or set the bus volume as a linear value.
+~ Decibel scale
+? A sound plays on Master instead of my bus
+= The bus was renamed or deleted.
+> Choose the bus again in the player's Bus property.
+~ Playback of audio through a bus
+
+@tutorials/audio/audio_effects
+! Add reverb, filters, compression and more.
+? Effects are silent in the web version
+= Sample playback doesn't support bus effects.
+> Set the playback type to Stream for sounds that need effects.
+? The sound clips
+= The total is above 0 dB.
+> Put a HardLimiter on Master.
+
+@tutorials/audio/audio_streams
+! Choose the right player for music, 2D and 3D sound.
+? A 3D sound can't be heard
+= The listener is too far away, or Max Distance is too small.
+> Raise Unit Size, and check that a Camera3D or AudioListener3D is active.
+~ AudioStreamPlayer3D
+? The sound restarts each time I call `play()`
+= One player plays one sound by default.
+> Raise Max Polyphony.
+~ AudioStreamPlayer
+
+@tutorials/audio/sync_with_audio
+! Keep gameplay in time with music.
+? Beats arrive late
+= Mixing and output add latency.
+> Subtract `AudioServer.get_output_latency()` and add `get_time_since_last_mix()`.
+~ Using the sound hardware clock
+
+@tutorials/audio/recording_with_microphone
+! Record and play back a microphone.
+? The recording is silent
+= Audio input is off in the project settings, or the system denied access.
+> Turn on Audio > Driver > Enable Input, restart, and allow microphone access.
+
+@tutorials/audio/text_to_speech
+! Read text aloud with the system's voices.
+? Nothing is spoken
+= Text to speech is off, or the system has no voices.
+> Turn it on under Audio > General. On Linux, install speech-dispatcher and a voice.
+~ Requirements for functionality
+
+@tutorials/assets_pipeline/import_process
+! Understand how Godot turns source files into resources.
+? Changing import options does nothing
+= They apply after a reimport.
+> Click Reimport in the Import dock.
+~ Changing import parameters
+? `FileAccess` can't open my image in the exported game
+= The original file isn't included, only the imported version.
+> Use `load()`, or choose Keep File as the import type.
+
+@tutorials/assets_pipeline/importing_images
+! Choose compression, mipmaps and filtering for textures.
+? Pixel art is blurry
+= Linear filtering is the default.
+> Set Rendering > Textures > Default Texture Filter to Nearest.
+? Textures shimmer in the distance
+= There are no mipmaps.
+> Turn on Mipmaps > Generate and reimport.
+~ Mipmaps
+? 2D images show ugly blocks
+= VRAM compression is on, often because the image was used in 3D once.
+> Set Compress Mode to Lossless and Detect 3D to Disabled.
+~ Detect 3D
+
+@tutorials/assets_pipeline/importing_audio_samples
+! Import WAV, Ogg and MP3 the right way.
+? The `finished` signal never comes
+= Looping sounds never finish.
+> Turn off Loop, or use a timer.
+~ Loop
+? The files are very large
+= Music is stored as WAV.
+> Use Ogg Vorbis or MP3 for music, and WAV for short effects.
+~ Best practices
+
+@tutorials/assets_pipeline/importing_translations
+! Learn which translation formats can be imported.
+? My CSV isn't imported as a translation
+= The import type is wrong.
+> Select it and choose CSV Translation in the Import dock.
+
+@tutorials/assets_pipeline/retargeting_3d_skeletons
+! Share animations between characters.
+? The character is twisted after retargeting
+= The rest poses differ.
+> Turn on Overwrite Axis and Fix Silhouette in the Rest Fixer.
+~ Rest Fixer
+? Some bones don't move
+= They aren't mapped.
+> Assign every red bone in the BoneMap by hand.
+~ Bone Map
+
+@tutorials/assets_pipeline/exporting_3d_scenes
+! Export a Godot scene as glTF.
+? Materials or particles are missing in Blender
+= ShaderMaterials and particles can't be exported.
+> Use StandardMaterial3D, and rebuild the effects by hand.
+~ Limitations
+
+@tutorials/assets_pipeline/importing_3d_scenes/available_formats
+! Choose between glTF, .blend, FBX and OBJ.
+? `.blend` files don't import
+= Godot needs to know where Blender is installed.
+> Set Filesystem > Import > Blender > Blender Path in the editor settings. You need Blender 3.0 or later.
+~ Importing .blend files
+? The model has no colours
+= Blender's node materials aren't fully converted.
+> Use Principled BSDF with image textures.
+~ Exporting glTF
+
+@tutorials/assets_pipeline/importing_3d_scenes/model_export_considerations
+! Prepare models before you export them.
+? The model walks backwards
+= Its front faces the wrong way. Imported models should face positive Z.
+> Turn it in the 3D program and apply the rotation.
+~ 3D asset direction conventions
+? The mesh is deformed after import
+= It was exported in a pose.
+> Reset the skeleton to its rest pose first.
+~ Exporting considerations
+
+@tutorials/assets_pipeline/importing_3d_scenes/import_configuration
+! Set import options, scripts and animation libraries.
+? My changes in the imported scene are lost
+= Godot can't write into the original file.
+> Create an inherited scene and edit that.
+~ Scene inheritance
+? Added child nodes have the wrong size
+= The scale sits on the root node.
+> Turn on Apply Root Scale.
+~ Using the Import dock
+
+@tutorials/assets_pipeline/importing_3d_scenes/advanced_import_settings
+! Set collision, materials and animation slices per object.
+? Changes to a material disappear after reimporting
+= The material is embedded in the imported file.
+> Extract materials and edit the saved files.
+~ Extracting materials
+
+@tutorials/assets_pipeline/importing_3d_scenes/node_type_customization
+! Add collision or navigation with name suffixes.
+? The suffix is ignored
+= Use Node Type Suffixes is off, or the suffix is on the mesh data instead of the object.
+> Turn the option on and rename the object, for example `Wall-col`.
+~ Create collisions
+? A moving object with `-col` falls through things
+= Triangle meshes only suit static bodies.
+> Use `-convcol`, or a primitive shape.
+~ Create collisions

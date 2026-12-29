@@ -1,0 +1,202 @@
+@about/introduction
+! Know what Godot is, how these docs are organised and where a beginner should begin.
+? I don't know which page to open first
+= The manual is a reference for every topic, so it isn't meant to be read cover to cover.
+> Do Getting started in order (editor, step by step, first 2D game). After that, open topic stages only when your project needs them.
+? A tutorial's menus or function names don't match my editor
+= You are reading docs for a different engine version. Godot 3 and 4 differ a lot, and minor 4.x versions rename things too.
+> Check the version in the bottom panel of the editor, then compare it with the docs version. This site covers 4.8.
+
+@about/list_of_features
+! See what the engine can do and which renderer or platform each feature needs.
+? A listed feature is missing or greyed out in my project
+= Many rendering features exist only in Forward+, and a few only in Forward+ and Mobile. Compatibility supports the smallest set.
+> Check the renderer name in the top-right corner of the editor and switch it there if your target hardware allows it.
+? Extra lights on one mesh don't show up
+= Mobile shows at most 8 omni, 8 spot and 8 area lights per mesh resource.
+> Split large meshes into smaller pieces, bake static lights, or use Forward+, which has no per-mesh limit.
+? There is no console export preset
+= Console SDKs are closed, so the open source engine can't ship them.
+> Work with a porting company or a third-party export provider once you are a registered console developer.
+
+@about/system_requirements
+! Check that your machine can run the editor and that players can run your export.
+? Godot won't start, or says Vulkan is not supported
+= The graphics driver is outdated or the GPU has no usable Vulkan support.
+> Update the driver from the GPU vendor. If that fails, start with `--rendering-driver opengl3` or choose the Compatibility renderer.
+? My game meets the minimum specs but still runs badly
+= The listed numbers are a baseline for a simple project, not a promise for yours.
+> Test your real game on the weakest device you plan to support and publish requirements based on that.
+
+@about/faq
+! Get quick answers on licensing, languages, formats and platforms.
+? I'm worried GDScript is too slow for my game
+= Script language is rarely the bottleneck. Slow algorithms, physics and rendering usually cost far more.
+> Build in GDScript, profile, and move only the proven hot spot to C# or C++.
+? C# is slower than I expected in one loop
+= Each call from C# into the engine has marshalling cost, so loops full of small API calls lose their speed advantage.
+> Cache values in local variables, do the maths in C#, and write back to the engine once.
+
+@about/complying_with_licenses
+! Add the credits and licence text your released game needs.
+? I shipped a game without any Godot licence text
+= The MIT licence requires the copyright notice and licence text to be available to players. Showing the logo is optional, the text is not.
+> Add a credits or licences screen that prints `Engine.get_license_text()`, or ship a text file with the game.
+? I credited Godot but not its third-party libraries
+= FreeType, ENet, mbedTLS and others inside the engine carry their own notices.
+> Use `Engine.get_copyright_info()` and `Engine.get_license_info()` to list the components.
+
+@about/release_policy
+! Choose the right Godot version for a new or existing project.
+? My project broke after upgrading Godot
+= Minor releases (4.7 to 4.8) can contain small compatibility breaks. Patch releases (4.8 to 4.8.1) should not.
+> Commit first, read the matching migration guide, then open the project in the new version.
+? I can't open my project in the older version any more
+= Saving in a newer editor rewrites scenes and resources, and downgrading isn't supported.
+> Restore the commit or backup you made before the upgrade.
+
+@about/docs_changelog
+! Find the manual pages added in each recent version.
+? An existing page changed but isn't listed here
+= This list only records brand new pages, not edits to old ones.
+> Look at the page's history in the godot-docs repository on GitHub.
+
+@getting_started/introduction/introduction_to_godot
+! Understand what Godot is good for and which languages you can use.
+? I can't find C# in the script language list
+= The standard download has no .NET support.
+> Download the .NET build of Godot and install the .NET SDK it asks for.
+? I've never programmed and feel lost
+= Godot's docs assume basic programming ideas such as variables, functions and loops.
+> Do the free Learn GDScript app in the next lessons first, then come back.
+
+@getting_started/introduction/learn_to_code_with_gdscript
+! Learn the basics of GDScript in your browser before opening the editor.
+? The app is slow or won't load
+= It is a Godot web export, which needs WebGL 2 and a recent browser.
+> Update your browser, turn on hardware acceleration, or use the desktop download of the app.
+
+@getting_started/introduction/key_concepts_overview
+! Learn the four ideas everything else builds on: scenes, nodes, the scene tree and signals.
++ You can explain why a player, an enemy and a menu would each be their own scene.
+? I can't tell a node from a scene
+= A node is one building block. A scene is a saved tree of nodes that you can reuse like a single node.
+> Think of `Player.tscn` as a custom node type you designed. You place copies of it in other scenes.
+? A tutorial mentions a Spatial or KinematicBody node that doesn't exist
+= Those are Godot 3 names.
+> Use Node3D for Spatial, CharacterBody2D/3D for KinematicBody2D/3D, and Sprite2D for Sprite.
+
+@getting_started/introduction/first_look_at_the_editor
+! Find your way around the project manager, docks, viewport and main screens.
++ You can switch between 2D, 3D, Script, Game and the asset screen without searching.
+? A dock such as Scene or Inspector has disappeared
+= Docks can be moved, floated, closed or hidden, and layouts are remembered.
+> Use Editor > Editor Layouts > Default, or reopen the dock from the Editor menu.
+? I see an empty 3D view instead of my 2D scene
+= The editor is on the 3D main screen.
+> Click 2D at the top of the window.
+? The asset library tab is empty in the project manager
+= Godot stays offline by default for privacy.
+> Allow online access when asked, or set Network > Connection > Network Mode to Online in the editor settings.
+
+@getting_started/introduction/learning_new_features
+! Learn how to use the manual, the class reference and the community well.
+? I asked for help and nobody could answer
+= Helpers need the exact error, your code, your scene tree and your Godot version.
+> Copy the error with the Copy Error button in the Debugger, paste the code as text, and add a screenshot of the scene tree.
+? The class reference mentions a method my node doesn't seem to have
+= It may be inherited from a parent class, or belong to a different class.
+> In the editor press F1, open your node's class, and follow the Inherits links upward.
+
+@getting_started/introduction/godot_design_philosophy
+! Understand why Godot favours composition, so your projects fit the engine.
+? I'm trying to add several scripts to one node
+= Godot allows one script per node by design.
+> Add child nodes and give each its own script, or save the behaviour as a small scene you can add anywhere.
+
+@getting_started/step_by_step/nodes_and_scenes
+! Create a scene with a Label, run it, and set it as the project's main scene.
++ Pressing F5 shows your text in a new window.
+? The game window is blank or grey
+= The Label sits outside the blue viewport rectangle, or its Text is empty.
+> Move the Label inside the rectangle in the 2D view and check its Text property.
+~ Running the scene
+? "No main scene has been defined"
+= F5 runs the project's main scene and none is set yet.
+> Click Select Current in the dialog, or right-click the scene in the FileSystem dock and choose Set as Main Scene.
+~ Setting the main scene
+? My changes don't appear when I run the project
+= You are running another scene. F5 runs the main scene, F6 runs the one you are editing.
+> Press F6 to test the open scene, and look for an unsaved (*) mark on its tab.
+
+@getting_started/step_by_step/instancing
+! Reuse one scene many times and control what each copy shares or overrides.
+? Editing one ball changed every ball
+= You edited the source scene. All instances follow it.
+> Change the property on the instance in the parent scene instead. Overridden values show a revert arrow in the Inspector.
+~ Editing scenes and instances
+? I changed the bounce on one instance and all of them changed
+= The physics material is a resource shared by every instance.
+> Right-click the resource in the Inspector and choose Make Unique before editing it.
+~ Editing scenes and instances
+? I can't edit the children of an instance
+= Instances hide their children to protect the source scene.
+> Click the open scene icon next to the instance, or right-click it and turn on Editable Children for a one-off change.
+
+@getting_started/step_by_step/scripting_languages
+! Choose between GDScript, C# and C++ for your project.
+? My C# project can't be exported to the web
+= Godot 4 has no web export for C# projects.
+> Use GDScript if you need a web build.
+? I'm not sure whether I can mix languages
+= One project can use several languages, but each script is written in one.
+> Start with GDScript. Add C# or C++ later for the parts that need it.
+
+@getting_started/step_by_step/scripting_first_script
+! Attach a script to a Sprite2D and make it turn and move every frame.
++ The icon travels in a smooth circle when you run the scene.
+? "Unindent doesn't match" or "Expected indented block"
+= GDScript uses indentation to group code, and tabs and spaces are mixed or missing.
+> Indent with tabs only. In the script editor, Edit > Indentation > Convert Indent to Tabs repairs a pasted snippet.
+~ Hello, world!
+? Nothing prints and nothing moves
+= The script isn't attached to a node, or the function name is misspelled (`_ready` and `_process` need the underscore).
+> Look for the script icon next to the node in the Scene dock and check the names letter by letter.
+~ Hello, world!
+? The sprite moves at different speeds on different computers
+= The movement isn't multiplied by `delta`, so it depends on the frame rate.
+> Multiply every per-second value by `delta`, as in `rotation += angular_speed * delta`.
+~ Turning around
+? "Script inherits from native type 'Sprite2D', so it can't be assigned to an object of type…"
+= The `extends` line doesn't match the node the script is attached to.
+> Make `extends` match the node type, or attach the script to the right node.
+
+@getting_started/step_by_step/scripting_player_input
+! Read the arrow keys and move the sprite only while a key is held.
++ Left and right turn the icon, up moves it, and it stops when you release.
+? Keys do nothing
+= The game window doesn't have focus, or the action name is misspelled.
+> Click the game window first. Then check that names such as `ui_up` match Project Settings > Input Map exactly.
+? The sprite only moves a tiny step per key press
+= The code is in `_input()` or uses `is_action_just_pressed()`, which fires once per press.
+> Use `Input.is_action_pressed()` inside `_process()` for continuous movement.
+
+@getting_started/step_by_step/signals
+! Connect a button and a timer to your code, and emit your own signal.
++ The button pauses the sprite, and the timer makes it blink.
+? The button does nothing when clicked
+= The signal isn't connected, or the connected function was renamed.
+> Select the Button, open the Signals tab and check for a green connection icon. Reconnect it if the name is wrong.
+~ Connecting a signal in the editor
+? "Attempt to connect … nonexistent function"
+= The connection points to a method that isn't in the script.
+> Create a function with exactly that name, or remove the connection in the Signals tab.
+~ Connecting a signal in the editor
+? "Cannot call method 'connect' on a null value"
+= `get_node("Timer")` found nothing. The name or path is wrong, or it ran before `_ready()`.
+> Match the node name exactly and get the node inside `_ready()` or with `@onready`.
+~ Connecting a signal via code
+? The timer never fires
+= Autostart is off and `start()` was never called.
+> Turn on Autostart in the Inspector or call `$Timer.start()`.
+~ Connecting a signal via code

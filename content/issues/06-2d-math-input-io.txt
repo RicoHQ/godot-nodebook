@@ -1,0 +1,376 @@
+@tutorials/2d/introduction_to_2d
+! Use the 2D workspace, its tools and its coordinate system.
+? My object moves down when I increase y
+= The y axis points down in 2D.
+> Subtract from `y` to move up.
+~ Coordinate system
+? I can't select a node by clicking
+= It is locked, grouped with its parent, or covered by another node.
+> Alt+right click shows everything under the cursor. Check for a lock icon in the Scene dock.
+~ Main toolbar
+
+@tutorials/2d/canvas_layers
+! Keep the HUD fixed while the camera moves.
+? The HUD scrolls away with the level
+= It's on the same canvas as the camera.
+> Put it under a CanvasLayer.
+? The HUD is behind the game
+= Its layer number is too low.
+> Set Layer to 1 or higher.
+
+@tutorials/2d/2d_transforms
+! Convert between local, canvas and screen coordinates.
+? Clicks land in the wrong place once the camera moves
+= Screen coordinates are compared with world coordinates.
+> Use `get_global_mouse_position()`, or convert with `get_canvas_transform().affine_inverse()`.
+
+@tutorials/2d/2d_movement
+! Program eight-way, rotating, mouse-aimed and click-to-move characters.
+? Nothing happens when I press keys
+= The actions `left`, `right`, `up` and `down` don't exist yet.
+> Add them in Project Settings > Input Map, as the setup section describes.
+~ Setup
+? The character shakes at its target
+= It overshoots and turns back every frame.
+> Stop when `position.distance_to(target) < 10`.
+~ Click-and-move
+? The sprite points the wrong way
+= Godot treats right (positive x) as forward.
+> Rotate the image inside the scene, not the root.
+~ Rotation + movement
+
+@tutorials/2d/2d_sprite_animation
+! Animate characters from single images or a sprite sheet.
+? The wrong parts of the sheet are shown
+= The number of rows and columns doesn't match the image.
+> Count the frames and enter exact values in the sheet dialog, or set Hframes and Vframes.
+~ Sprite sheet with AnimatedSprite2D
+? The animation is stuck on its first frame
+= `play()` is never called, or it restarts every frame with another name.
+> Call `play("run")` and check the frames per second in the SpriteFrames panel.
+~ Controlling the animation
+? The animation ends one frame too early
+= The animation length doesn't include the last key's duration.
+> Set the length to the frame count times the step.
+~ Sprite sheet with AnimationPlayer
+
+@tutorials/2d/using_tilesets
+! Turn a tilesheet into tiles with collision, navigation and terrains.
+? Tiles show lines from neighbouring tiles
+= Filtering or scaling samples the pixels next to the tile.
+> Turn on Use Texture Padding in the atlas, use Nearest filtering for pixel art, and avoid fractional zoom.
+~ Using a tilesheet
+? The tiles are cut in the wrong place
+= Tile size, margins or separation don't match the image.
+> Set Tile Size on the TileSet before adding the atlas, then adjust margins and separation.
+~ Creating a new TileSet
+? Characters walk through tiles
+= There is no physics layer, or the tiles have no polygon.
+> Add a Physics Layer to the TileSet, select the tiles and press F to add a full rectangle.
+~ Adding collision
+? Autotiling picks the wrong tile
+= Some terrain combinations have no matching tile.
+> Paint the peering bits for every tile, and add the missing shapes.
+~ Creating terrain sets
+
+@tutorials/2d/using_tilemaps
+! Paint levels with TileMapLayer nodes.
+? The old TileMap node says it's deprecated
+= Each layer is now its own TileMapLayer node.
+> Select the TileMap, open the bottom panel's toolbox icon and extract its layers.
+~ Multiple TileMapLayers
+? I can't paint anything
+= No TileSet is assigned, or no tile is selected.
+> Set Tile Set on the node, open the TileMap panel and choose a tile and the Paint tool.
+~ Specifying the TileSet
+? Pathfinding breaks with several layers
+= Navigation meshes can't be stacked on one map.
+> Keep navigation on a single layer and turn it off on the others.
+~ Navigation
+
+@tutorials/2d/2d_lights_and_shadows
+! Light a 2D scene and cast shadows.
+? The light has no visible effect
+= The PointLight2D has no texture, or the scene is already fully bright.
+> Assign a light texture and add a CanvasModulate with a dark colour.
+~ Nodes
+? There are no shadows
+= Shadows are off, or there are no occluders.
+> Turn on Shadow on the light and add LightOccluder2D nodes with polygons.
+~ Setting up shadows
+? The normal map looks inside out
+= Its y direction is flipped.
+> Godot expects OpenGL style normal maps (Y+). Flip the green channel on import.
+~ Normal and specular maps
+
+@tutorials/2d/2d_meshes
+! Replace big transparent sprites with tight meshes.
+? The sprite becomes a mesh with rough edges
+= Simplification is too high.
+> Lower Simplification or raise Grow in the conversion preview.
+~ Converting Sprite2Ds to 2D meshes
+
+@tutorials/2d/2d_antialiasing
+! Smooth jagged edges in 2D.
+? MSAA 2D makes no difference
+= It smooths geometry edges only, not pixels inside textures, and Compatibility doesn't support it.
+> For lines, use the `antialiased` option. For sprites, leave a transparent border in the image.
+~ Multisample antialiasing
+
+@tutorials/2d/2d_parallax
+! Scroll layered backgrounds with Parallax2D.
+? There are gaps in the repeating background
+= The texture is smaller than the viewport, or it's centred on (0, 0).
+> Turn off Centered, start the image at (0, 0), and make it at least as large as the view.
+~ Poor positioning
+? There is a visible seam where the image repeats
+= Repeat Size doesn't match the drawn size.
+> Set it to the texture size multiplied by its scale.
+~ Poor sizing
+? The background doesn't cover the screen when I zoom out
+= More copies are needed.
+> Increase Repeat Times.
+~ Repeat times
+
+@tutorials/2d/particle_systems_2d
+! Create sparks, smoke and fire in 2D.
+? No particles are visible
+= There is no process material, Emitting is off, or the visibility rectangle is off screen.
+> Create a ParticleProcessMaterial, turn on Emitting and use Generate Visibility Rect.
+~ Visibility Rect
+? The particles move along with the character
+= Local Coords is on.
+> Turn it off so that they stay behind.
+~ Local Coords
+? A one-shot effect plays only once
+= Emitting switches off at the end.
+> Call `restart()`.
+~ One Shot
+
+@tutorials/2d/particle_process_material_2d
+! Shape particle movement, size and colour.
+? Spread or Direction does nothing
+= The particles have no speed.
+> Set Initial Velocity above 0.
+~ Spread
+? Particles always fall
+= Gravity has a default value.
+> Set it to 0 for smoke, magic and space effects.
+~ Gravity
+
+@tutorials/2d/custom_drawing_in_2d
+! Draw your own shapes with `_draw()`.
+? My drawing never changes
+= `_draw()` runs once and the result is cached.
+> Call `queue_redraw()` whenever the data changes.
+~ Updating
+? "Drawing is only allowed inside this node's `_draw()`"
+= A `draw_*` function was called from somewhere else.
+> Store the data in a variable, call `queue_redraw()` and draw inside `_draw()`.
+~ Drawing
+? One-pixel lines look blurry
+= They sit between two pixels.
+> Offset odd-width lines by 0.5.
+~ Coordinates and line width alignment
+? The drawing isn't visible in the editor
+= The script runs only in the game.
+> Add `@tool` at the top and reload the scene.
+~ Show the drawing while editing
+
+@tutorials/math/vector_math
+! Use vectors for movement, direction, facing and reflection.
+? A "look at" check gives wrong results
+= `dot()` was used with vectors that aren't normalised.
+> Use `a.normalized().dot(b.normalized())`, or `direction_to()`.
+~ Dot product
+? "The normal Vector2 must be normalized"
+= `bounce()` and `reflect()` need a vector of length 1.
+> Normalise it first, and check that it isn't zero.
+~ Reflection
+
+@tutorials/math/vectors_advanced
+! Use planes to test sides and distances.
+? The distance to a plane is far too large
+= The normal isn't normalised.
+> Normalise the normal before building the plane.
+~ Distance to plane
+
+@tutorials/math/matrices_and_transforms
+! Read and combine transforms.
+? The result is wrong after multiplying two transforms
+= The order matters.
+> Put the parent on the left: `parent * child`.
+~ Applying transforms
+? An object slowly becomes skewed
+= Small rounding errors build up after many rotations.
+> Call `orthonormalized()` now and then.
+
+@tutorials/math/interpolation
+! Smooth movement with lerp and transform interpolation.
+? Smoothing is faster on fast computers
+= A fixed `lerp` weight is applied once per frame.
+> Use `a.lerp(b, 1.0 - exp(-speed * delta))`.
+~ Smoothing motion
+? A rotation takes the long way round
+= `lerp()` doesn't know that angles wrap.
+> Use `lerp_angle()`, or `slerp()` for quaternions.
+
+@tutorials/math/beziers_and_curves
+! Build and follow curves.
+? Speed along the curve isn't constant
+= Equal steps of `t` aren't equal distances.
+> Use baked functions such as `sample_baked()`, or a PathFollow node.
+~ Traversal
+
+@tutorials/math/random_number_generation
+! Get random numbers, weighted picks and noise.
+? I get the same "random" numbers every time
+= The seed is fixed somewhere.
+> Remove `seed()`, or call `randomize()` on your own RandomNumberGenerator.
+~ Random seed and internal state
+? The same item comes up several times in a row
+= True randomness repeats.
+> Shuffle a list and take items from it until it's empty.
+~ shuffle bags
+? Every NoiseTexture looks the same
+= The noise seed is the same.
+> Set `noise.seed = randi()`.
+~ Random noise
+
+@tutorials/inputs/inputevent
+! Follow an input event from the window to your node.
+? A click on the UI also shoots in the game
+= The game reads the event before or in spite of the UI.
+> Handle gameplay in `_unhandled_input()`, which the UI can block.
+~ How does it work?
+? `event.is_action_pressed()` never fires in one node
+= Another node marked the event as handled.
+> Look for `set_input_as_handled()` or a Control with Mouse Filter set to Stop.
+~ How does it work?
+
+@tutorials/inputs/input_examples
+! Copy working code for keys, mouse, touch and actions.
+? "Invalid access to property 'position'" on an event
+= The event isn't a mouse event.
+> Check the type first: `if event is InputEventMouseButton:`.
+~ Input events
+? Holding a key triggers the action repeatedly
+= Key repeat sends echo events.
+> Add `and not event.is_echo()`.
+~ Keyboard events
+? WASD is in the wrong place on some keyboards
+= The key is matched by its letter.
+> Use physical keys in the Input Map.
+~ InputMap
+
+@tutorials/inputs/mouse_and_input_coordinates
+! Get the mouse position in the right coordinate space.
+? The mouse position is off after resizing the window
+= Window pixels and viewport units differ when stretching is on.
+> Use `get_viewport().get_mouse_position()`, or `get_global_mouse_position()` for world space.
+
+@tutorials/inputs/custom_mouse_cursor
+! Replace the system cursor.
+? The custom cursor doesn't appear
+= The image is too large. The limit is 256 by 256, and 128 by 128 on the web.
+> Use 128 by 128 or smaller.
+? Clicks are offset from the cursor's tip
+= The hotspot is the top left corner.
+> Pass a hotspot as the third argument of `Input.set_custom_mouse_cursor()`.
+~ Using a script
+
+@tutorials/inputs/controllers_gamepads_joysticks
+! Support gamepads, dead zones, vibration and remapping.
+? My controller isn't recognised
+= The system doesn't see it, or more than four controllers are connected on Windows.
+> Test it on a gamepad tester website. On Linux, install your distribution's udev rules.
+~ My controller isn't recognized
+? Buttons are swapped
+= The controller has a wrong or missing mapping.
+> Update its firmware, then create a custom mapping.
+~ incorrectly mapped buttons
+? The character drifts without input
+= The stick's rest position is outside the dead zone.
+> Raise the action's Deadzone, and use `Input.get_vector()`.
+~ Dead zone
+? The controller still works when the game is in the background
+= Controllers send input to every window. Projects created before 4.8 don't filter it.
+> Turn on Input Devices > Joypads > Ignore Joypad on Unfocused Application.
+~ Window focus
+
+@tutorials/inputs/controller_features
+! Use a controller's light, motion sensors and touchpad.
+? Gyro values drift
+= The sensor hasn't been calibrated well.
+> Leave automatic calibration on, or run manual calibration while the controller lies still on a table.
+~ Gyroscope
+? Nothing happens on Android or the web
+= These features work on Windows, macOS, iOS and Linux only.
+> Check for support first and offer another control scheme.
+
+@tutorials/inputs/handling_quit_requests
+! Save or ask before the game closes.
+? My save code doesn't run when I call `quit()`
+= `quit()` doesn't send the close notification.
+> Send it first: `get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)`.
+~ Sending your own quit notification
+? Progress is lost on phones
+= The system can kill a paused app at any time.
+> Save on `NOTIFICATION_APPLICATION_PAUSED`.
+~ On mobile devices
+
+@tutorials/io/data_paths
+! Know where project files and player data live.
+? I can't find my save files
+= `user://` points to a folder that depends on the system.
+> Use Project > Open User Data Folder.
+~ Accessing persistent user data
+? Saves mix with another project
+= Both projects have the same name.
+> Turn on Use Custom User Dir and set a unique name.
+~ Accessing persistent user data
+
+@tutorials/io/saving_games
+! Save objects to a file and restore them.
+? Positions come back as text
+= JSON has no Vector2 type.
+> Save `x` and `y` as separate numbers, or use `store_var()`.
+~ JSON limitations
+? Integers come back as floats
+= JSON has one number type.
+> Convert with `int()` when loading.
+~ JSON limitations
+? Objects are doubled after loading
+= The old ones weren't removed first.
+> Free every node in the `Persist` group before creating the saved ones.
+~ Saving and reading data
+? Loading a downloaded save could run code
+= Resource files (`.tres`, `.res`) can contain scripts.
+> Use JSON or `get_var()` without objects for files from players.
+
+@tutorials/io/background_loading
+! Load big scenes behind a loading screen.
+? The game still freezes for a moment
+= `load_threaded_get()` waits if loading isn't done.
+> Poll `load_threaded_get_status()` and only fetch the scene when it says loaded.
+? The progress bar doesn't move
+= Progress is returned through an array argument.
+> Pass an array and read `progress[0]`.
+~ Example
+
+@tutorials/io/runtime_file_loading_and_saving
+! Load images, sound, models and ZIP files supplied by players.
+? `load()` fails for a file outside the project
+= `load()` only handles imported resources.
+> Use the format's own loader, such as `Image.load_from_file()` or `GLTFDocument`.
+? A model's textures are missing
+= A `.gltf` file points to separate files.
+> Set the base path, or ask for `.glb`, which contains everything.
+~ 3D scenes
+
+@tutorials/io/binary_serialization_api
+! Understand the byte layout Godot uses for variants.
+? My external program reads wrong values
+= Numbers are little-endian, and data is padded to 4 bytes.
+> Follow the padding rules in the packet specification.
+~ Packet specification

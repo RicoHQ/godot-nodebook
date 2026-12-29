@@ -1,0 +1,1086 @@
+@tutorials/performance/general_optimization
+! Learn to measure first and fix the real bottleneck.
+? I optimised a lot and nothing got faster
+= You worked on something that wasn't the bottleneck.
+> Measure with the profiler, change one thing, then measure again.
+~ Measuring performance
+
+@tutorials/performance/cpu_optimization
+! Reduce the time spent in scripts, nodes and physics.
+? Hundreds of nodes run `_process()` for nothing
+= Every callback costs time, even if it does little.
+> Call `set_process(false)` when idle, or use signals and timers.
+~ SceneTree
+
+@tutorials/performance/gpu_optimization
+! Reduce draw calls, overdraw and shader cost.
+? The game is slow only at high resolution
+= The GPU is limited by the number of pixels.
+> Simplify fragment shaders, reduce transparent layers, or lower the 3D scale.
+~ Pixel cost versus vertex cost
+
+@tutorials/performance/optimizing_3d_performance
+! Speed up large 3D scenes.
+? Looking across the level costs the most
+= Everything behind the walls is drawn too.
+> Use occlusion culling, visibility ranges and LOD.
+~ Culling
+
+@tutorials/performance/pipeline_compilations
+! Prevent stutter from shader compilation.
+? The game hitches when an effect appears for the first time
+= Its pipeline is compiled when it is drawn.
+> Instance the effect once, hidden, during loading, and watch the pipeline monitors.
+~ Pipeline precompilation
+? Turning on the shader baker didn't remove the stutter
+= The baker shortens the first start. It can't build the final pipelines.
+> Use it together with precompilation.
+~ Shader baker
+
+@tutorials/performance/using_servers
+! Skip nodes and talk to the servers directly.
+? My object disappears after a moment
+= Servers don't keep a reference to resources.
+> Store the texture or mesh in a member variable.
+~ RIDs
+? Memory grows
+= RIDs you create aren't freed for you.
+> Call `free_rid()` when you're done.
+~ RIDs
+
+@tutorials/performance/using_multimesh
+! Draw thousands of copies in one call.
+? "Instance count must be 0 to change the transform format"
+= The format is locked once instances exist.
+> Set format and colours first, then `instance_count`.
+~ Multimesh example
+? All instances vanish at once
+= A MultiMesh is culled as one object.
+> Split it into several areas.
+~ MultiMeshes
+
+@tutorials/performance/using_multiple_threads
+! Move heavy work off the main thread.
+? "A Thread object is being destroyed without its completion having been realized"
+= `wait_to_finish()` was never called.
+> Call it in `_exit_tree()`.
+~ Creating a Thread
+? The game freezes when I start a thread
+= The main thread is waiting for it.
+> Check `is_alive()` and collect the result later.
+~ Creating a Thread
+
+@tutorials/performance/thread_safe_apis
+! Know what you may call from a thread.
+? Changing nodes from a thread crashes or gives an error
+= The active scene tree isn't thread-safe.
+> Use `call_deferred()`, or build the branch outside the tree.
+~ Scene tree
+
+@tutorials/performance/vertex_animation/animating_thousands_of_fish
+! Animate a school of fish in a shader.
+? All fish move in step
+= They use the same time.
+> Pass a random offset through `INSTANCE_CUSTOM`.
+~ Animating a school of fish
+
+@tutorials/performance/vertex_animation/controlling_thousands_of_fish
+! Move the school with a particle shader.
+? The fish aren't visible
+= The process material or the draw mesh is missing.
+> Assign the particle shader and the fish mesh, and raise the visibility box.
+
+@tutorials/export/exporting_projects
+! Turn your project into a program for players.
+? "No export template found at the expected path"
+= The templates for this exact version are missing.
+> Use Editor > Manage Export Templates and download them.
+~ Export templates
+? JSON or text files are missing in the export
+= Only resources are included.
+> Add `*.json, *.txt` to the non-resource filter.
+~ Resource options
+? Export passwords ended up on GitHub
+= Credentials are kept in a separate file that must stay private.
+> Ignore `.godot/`, which holds `export_credentials.cfg`, and change the leaked password.
+~ Configuration files
+
+@tutorials/export/exporting_pcks
+! Ship patches, downloadable content and mods.
+? A loaded pack changes nothing
+= The old scenes are already preloaded.
+> Load the pack in an autoload's `_init()`.
+~ Troubleshooting
+? Mods can run any code
+= Packs can contain scripts.
+> Warn players, and only load packs you trust.
+~ Security concerns
+
+@tutorials/export/feature_tags
+! Change settings and code by platform.
+? A custom feature isn't detected in the editor
+= Custom tags apply only to exported builds.
+> Test an exported build, or use the main feature tags in Customize Run Instances.
+~ Custom features
+? `get_setting()` ignores my platform override
+= It returns the base value.
+> Use `ProjectSettings.get_setting_with_override()`.
+~ Overriding project settings
+
+@tutorials/export/exporting_for_windows
+! Export for Windows, with an icon and a signature.
+? Windows warns that the app is unrecognised
+= It isn't signed, or the certificate has no reputation yet.
+> Sign it with a trusted certificate.
+~ Code signing
+? Antivirus software deletes my game
+= Unsigned programs with an embedded PCK look suspicious.
+> Turn off Embed PCK, sign the file and report the false alarm.
+~ PCK embedding
+
+@tutorials/export/changing_application_icon_for_windows
+! Give the file and the taskbar their own icon.
+? The old icon still shows
+= Windows caches icons.
+> Rename the file or move it to another folder.
+~ Testing the result
+
+@tutorials/export/exporting_for_linux
+! Export for x86 and ARM Linux.
+? "Permission denied" when starting the game
+= The file lost its executable flag.
+> Run `chmod +x game.x86_64`, or ship it as a `.tar.gz`.
+
+@tutorials/export/exporting_for_macos
+! Export, sign and notarise for macOS.
+? "App is damaged and can't be opened"
+= The app is unsigned or not notarised, and was downloaded.
+> Sign and notarise it. For your own tests, remove the quarantine flag.
+~ Code signing and notarization
+? The microphone or camera doesn't work
+= The entitlement or usage text is missing.
+> Fill in both in the export preset.
+
+@tutorials/export/running_on_macos
+! Help players open your game on a Mac.
+? macOS refuses to open the game
+= Gatekeeper blocks apps that aren't notarised.
+> Click Open Anyway in the Privacy & Security settings, or use `xattr -dr com.apple.quarantine "Game.app"`.
+
+@tutorials/export/exporting_for_android
+! Install the Android tools and export an APK or AAB.
+? "A valid Java SDK path is required"
+= OpenJDK 17 isn't installed, or its path isn't set.
+> Use Project > Setup Android Build, or set the path in the editor settings.
+~ Setting it up in Godot
+? Google Play rejects my upload
+= It is a debug build, an APK, or signed with the wrong key.
+> Export a release AAB with your own keystore, and raise the version code each time.
+~ Exporting for Google Play Store
+? Online features don't work
+= The Internet permission is off.
+> Turn it on in the preset's permissions.
+
+@tutorials/export/android_gradle_build
+! Build with Gradle for plugins and full control.
+? "Android build template not installed"
+= The template isn't in the project, or it's from another version.
+> Run Project > Setup Android Build again after every upgrade.
+~ Set up the Gradle build environment
+
+@tutorials/export/exporting_for_ios
+! Export to Xcode and run on an iPhone.
+? The export fails with an iPhoneOS SDK error
+= `xcode-select` points to the command line tools.
+> Run `sudo xcode-select -switch /Applications/Xcode.app`.
+~ xcode-select
+? "Signing requires a development team"
+= The App Store Team ID is missing.
+> Enter it in the export preset. It's shown in your Apple Developer account.
+
+@tutorials/export/exporting_for_visionos
+! Export for Apple Vision Pro.
+? My C# project can't be exported
+= .NET doesn't support visionOS.
+> Use GDScript.
+
+@tutorials/export/exporting_for_web
+! Publish your game on a web page.
+? "Cross Origin Isolation" or "SharedArrayBuffer" error
+= Thread support is on, and the server doesn't send the required headers.
+> Turn off Thread Support, or turn on Progressive Web App in the preset.
+~ Serving the files
+? Opening the HTML file directly doesn't work
+= Browsers block loading from `file://`.
+> Use one-click deploy or a local web server.
+~ Serving the files
+? No sound until I click
+= Browsers block audio before the first input.
+> Start with a "click to play" screen.
+~ Audio
+? The browser shows another project
+= A service worker has cached the old one.
+> Unregister it in the developer tools and reload.
+~ shows another project
+? The game looks different on the web
+= The web always uses Compatibility.
+> Switch the project to Compatibility and test there.
+~ WebGL version
+
+@tutorials/export/one-click_deploy
+! Test on a phone or in the browser with one click.
+? My Android phone isn't listed
+= USB debugging is off, or not confirmed on the phone.
+> Unlock the phone, accept the prompt and run `adb devices`.
+~ Android
+? I can't open the web test on another device
+= The server only accepts local connections.
+> Set HTTP Host to `0.0.0.0` and turn on Use TLS in the editor settings.
+~ Web
+
+@tutorials/export/exporting_for_dedicated_servers
+! Run your project without graphics on a server.
+? The server fails because there is no display
+= It starts with a window.
+> Start with `--headless`, or export as a dedicated server.
+~ Starting the dedicated server
+? Something visual is missing on the server
+= Textures and meshes were stripped.
+> Set those files to Keep in the Resources tab.
+~ Export approaches
+
+@tutorials/platform/linux/wayland_x11
+! Choose between Wayland and X11.
+? Windows have no borders on Wayland
+= libdecor is missing or was turned off.
+> Install libdecor, or use X11.
+~ Disabling libdecor loading
+? HDR doesn't work on Linux
+= X11 doesn't support it.
+> Start with `--display-driver wayland`.
+~ High dynamic range support
+
+@tutorials/platform/android/android_library
+! See how Godot's Android library is used.
+? I don't know whether I need a plugin or embedding
+= Both use the same library for different goals.
+> Use a plugin to add Android features to a game. Embed Godot to add a game to an app.
+
+@tutorials/platform/android/android_plugin
+! Write or use an Android plugin.
+? `Engine.has_singleton()` returns false
+= Gradle builds are off, or the plugin isn't enabled.
+> Turn both on, and test on a device, not in the editor.
+~ Using a v2 Android plugin
+? An old plugin doesn't load
+= It uses the v1 format.
+> Follow the migration steps, or look for a newer version.
+~ Migrating a v1 Android plugin
+
+@tutorials/platform/android/embedding_in_android_projects
+! Put a Godot view inside an Android app.
+? A second Godot view doesn't start
+= Only one engine instance is allowed per process.
+> Run the second activity in its own process.
+
+@tutorials/platform/android/android_in_app_purchases
+! Sell items through Google Play.
+? Product queries return nothing
+= The app isn't in a test track, or the IDs don't match.
+> Upload a signed build to internal testing and add your account as a tester.
+
+@tutorials/platform/android/javaclasswrapper_and_androidruntimeplugin
+! Call Android functions from GDScript.
+? `JavaClassWrapper.wrap()` returns null
+= The class name is wrong, or the code isn't running on Android.
+> Use the full name, such as `android.widget.Toast`, and check `OS.has_feature("android")`.
+? The app crashes when showing a toast
+= UI code must run on Android's UI thread.
+> Use `runOnUiThread` with a Runnable, as in the example.
+~ Show an Android toast
+
+@tutorials/platform/android/resolving_crashes_on_android
+! Make crash reports readable.
+? `ndk-stack` prints nothing
+= The log doesn't begin with the line of asterisks.
+> Add that line at the top of the file.
+~ Manually Symbolicating Crash Logs
+? The symbols don't match
+= They come from another version or CPU type.
+> Download the symbols for the exact version and architecture.
+
+@tutorials/platform/ios/ios_plugin
+! Use or create an iOS plugin.
+? The plugin isn't listed in the export preset
+= It isn't in the right folder.
+> Put the `.gdip` file and library in `res://ios/plugins/`.
+~ Loading and using
+
+@tutorials/platform/web/javascript_bridge
+! Call JavaScript from Godot and the other way round.
+? My callback is never called
+= It must take exactly one argument, and you must keep a reference to it.
+> Store the callback in a member variable: `func _on_data(args):`.
+~ Callbacks
+? `JavaScriptBridge` does nothing in the editor
+= It only works in a browser.
+> Check `OS.has_feature("web")` first.
+
+@tutorials/platform/web/customizing_html5_shell
+! Design your own loading page.
+? The page stays blank
+= A required placeholder is missing.
+> Keep `$GODOT_URL` and `$GODOT_CONFIG` in your HTML.
+~ Setup
+
+@tutorials/platform/web/html5_shell_classref
+! Look up the options for starting the engine from JavaScript.
+? The game loads its files from the wrong folder
+= The path is relative to the page.
+> Set `executable` and `mainPack` in the configuration.
+
+@tutorials/plugins/running_code_in_the_editor
+! Run your scripts in the editor with `@tool`.
+? My tool script changed or deleted things in my scene
+= Its code also runs while you edit.
+> Wrap game logic in `if not Engine.is_editor_hint():` and commit before testing.
+~ How to use
+? "Invalid call" for another script's function
+= That script isn't a tool script.
+> Add `@tool` to every script it uses.
+~ Important information
+? Nodes I add don't appear in the Scene dock
+= They have no owner.
+> Set `node.owner = get_tree().edited_scene_root` after `add_child()`.
+~ Instantiating scenes
+
+@tutorials/plugins/editor/installing_plugins
+! Add a plugin from the store or a ZIP file.
+? The plugin isn't in the list
+= The folder is one level too deep.
+> `plugin.cfg` belongs in `res://addons/name/plugin.cfg`.
+~ Installing a plugin
+? "Unable to load addon script"
+= The plugin has an error or doesn't support your version.
+> Read the first error in the Output panel and check the plugin's version.
+~ Enabling a plugin
+
+@tutorials/plugins/editor/making_plugins
+! Write your own editor plugin.
+? The plugin leaves things behind after I disable it
+= They weren't removed.
+> Undo in `_exit_tree()` everything you add in `_enter_tree()`.
+~ A custom dock
+? A C# plugin can't be enabled
+= The project hasn't been built.
+> Click Build first.
+~ Creating a plugin
+
+@tutorials/plugins/editor/making_main_screen_plugins
+! Add a tab next to 2D, 3D and Script.
+? The panel shows on top of every tab
+= It's visible from the start.
+> Call `_make_visible(false)` in `_enter_tree()`.
+~ Update the plugin script
+? An older plugin breaks in 4.8
+= Main screens are now docks, and `get_editor_main_screen()` is deprecated.
+> Update the plugin to the way shown on this page.
+
+@tutorials/plugins/editor/import_plugins
+! Import your own file types.
+? The importer isn't used
+= The extension or type doesn't match, or the plugin wasn't reloaded.
+> Check `_get_recognized_extensions()`, then turn the plugin off and on.
+~ The EditorImportPlugin class
+? An error about import options appears
+= `_get_import_options()` must return an array.
+> Return `[]` when there are none.
+
+@tutorials/plugins/editor/inspector_plugins
+! Replace how a property is edited.
+? The value changes by itself in a loop
+= Updating the control sends a new change.
+> Use a flag such as `updating` to ignore your own updates.
+~ Adding an interface
+
+@tutorials/plugins/editor/3d_gizmos
+! Draw handles and lines in the 3D view.
+? The gizmo doesn't refresh
+= The editor doesn't know that something changed.
+> Call `update_gizmos()` in the property's setter.
+
+@tutorials/plugins/editor/visual_shader_plugins
+! Create your own visual shader nodes.
+? The node isn't listed
+= The script lacks `@tool` or `class_name`.
+> Add both and restart the editor.
+
+@tutorials/plugins/editor/internationalizing_plugins
+! Translate a plugin's interface.
+? The translation doesn't load
+= It's added when the plugin starts.
+> Turn the plugin off and on once.
+
+@tutorials/migrating/upgrading_to_godot_4
+! Move a Godot 3 project to Godot 4.
+? The converted project shows hundreds of errors
+= The tool renames many things, but it can't rewrite logic.
+> Fix scripts first, starting with autoloads, then scenes.
+~ Fixing the project
+? I can't go back to Godot 3
+= The tool makes no backup.
+> Copy the project before you start.
+? `yield`, `export var` or `onready var` give errors
+= The syntax changed.
+> Use `await`, `@export var` and `@onready var`.
+
+@tutorials/migrating/upgrading_to_godot_4.1
+! Go from 4.0 to 4.1.
+? GDExtensions stop loading
+= The interface changed completely in 4.1.
+> Compile them again with the 4.1 branch and the new entry function.
+
+@tutorials/migrating/upgrading_to_godot_4.2
+! Go from 4.1 to 4.2.
+? An add-on or C# project no longer builds
+= Some methods changed their parameters.
+> Look up the failing name in the table of breaking changes.
+
+@tutorials/migrating/upgrading_to_godot_4.3
+! Go from 4.2 to 4.3.
+? Players with an older build can't connect
+= The multiplayer protocol changed.
+> Update the server and all clients together.
+? Translated text shows its key
+= Auto translation is now inherited from the parent.
+> Set Auto Translate Mode on the nodes that need it.
+
+@tutorials/migrating/upgrading_to_godot_4.4
+! Go from 4.3 to 4.4.
+? Curves are cut off
+= Curve now enforces its value range.
+> Adjust Min Value and Max Value.
+? CSG shapes with open meshes disappear
+= Only closed (manifold) meshes are supported.
+> Use MeshInstance3D for planes and quads.
+? Phone sensors stopped working
+= They're now off by default.
+> Turn them on under Input Devices > Sensors.
+
+@tutorials/migrating/upgrading_to_godot_4.5
+! Go from 4.4 to 4.5.
+? `duplicate(true)` no longer copies everything
+= External resources are now left out.
+> Use `duplicate_deep(DEEP_DUPLICATE_ALL)`.
+? TileMapLayer returns wrong cells for a body
+= Tiles are grouped into larger physics shapes.
+> Set Physics Quadrant Size to 1.
+
+@tutorials/migrating/upgrading_to_godot_4.6
+! Go from 4.5 to 4.6.
+? Git shows huge changes in scene files
+= The scene format now stores unique node IDs.
+> Run Project > Tools > Upgrade Project Files once and commit the result.
+? Glow looks different
+= The default blend mode and values changed.
+> Adjust the glow settings in the Environment.
+
+@tutorials/migrating/upgrading_to_godot_4.7
+! Go from 4.6 to 4.7.
+? Blend spaces no longer change smoothly
+= The sync option became a list of modes.
+> Set Sync Mode on each blend space.
+? Soft bodies behave differently with Jolt
+= Mass and stiffness are calculated in a new way.
+> Adjust both values again.
+
+@tutorials/migrating/upgrading_to_godot_4.8
+! Go from 4.7 to 4.8.
+? The C# project doesn't build
+= .NET 10 is now the minimum. On Windows this also means Visual Studio 2026.
+> Install the .NET 10 SDK and update your IDE.
+? Alt+Enter toggles fullscreen twice or unexpectedly
+= The engine now has its own shortcut.
+> Remove your code, or turn off Enable Toggle Fullscreen Shortcut.
+~ Input
+? "Object 'X' already has member 'Y'" from an extension
+= Extensions may no longer hide members of a parent class.
+> Update the extension, or rename the member.
+~ GDExtension
+
+@tutorials/xr/xr_terminology
+! Learn the words used in XR.
+? VR, AR, MR and XR all sound the same
+= XR is the umbrella term for the others.
+> VR replaces the view, AR adds to it, and MR lets both interact.
+
+@tutorials/xr/setting_up_xr
+! Start your first OpenXR scene.
+? "OpenXR not initialized"
+= No headset or runtime was found, or OpenXR is off.
+> Start SteamVR or your headset's software first, and turn on OpenXR in the project settings.
+~ OpenXR
+? The image is only on the monitor
+= The viewport isn't used for XR.
+> Set `get_viewport().use_xr = true`.
+~ Setting up the XR scene
+? The picture stutters
+= V-Sync of the monitor limits the headset.
+> Turn it off: the headset does its own timing.
+~ Setting up the XR scene
+
+@tutorials/xr/a_better_xr_start_script
+! Handle focus, pause and refresh rate.
+? The game keeps running when the headset menu is open
+= The session state is ignored.
+> Pause the game when the focus is lost.
+~ On visible state
+? Movement judders
+= The physics rate doesn't match the display.
+> Set `Engine.physics_ticks_per_second` to the headset's refresh rate.
+~ On session begun
+
+@tutorials/xr/openxr_settings
+! Understand each OpenXR setting.
+? OpenXR doesn't start on my device
+= Form Factor or View Configuration doesn't match it.
+> Use Head Mounted and Stereo for headsets.
+~ Form Factor
+? I'm standing in the floor
+= The reference space is Local.
+> Choose Stage or Local Floor.
+~ Reference Space
+
+@tutorials/xr/xr_action_map
+! Connect controller buttons to actions.
+? A button does nothing on another headset
+= That controller's profile has no binding.
+> Add its profile to the action map.
+~ Profiles
+? New actions aren't recognised
+= The action map is read only at startup.
+> Restart the game after changes.
+
+@tutorials/xr/ar_passthrough
+! Show the real world behind your scene.
+? The background stays black
+= The viewport isn't transparent, or the blend mode is wrong.
+> Set `transparent_bg = true` and use alpha blend.
+~ Environment blend modes
+
+@tutorials/xr/openxr_hand_tracking
+! Use hands instead of controllers.
+? No hand data arrives
+= Hand tracking is off in the project or the export preset.
+> Turn on both, and allow it on the headset.
+
+@tutorials/xr/openxr_body_tracking
+! Track more than the head and hands.
+? Trackers aren't found
+= The extension or the vendor plugin isn't active.
+> Turn on HTC Tracker support in the OpenXR settings.
+
+@tutorials/xr/openxr_composition_layers
+! Show sharp UI in the headset.
+? The UI isn't visible on the monitor
+= The headset's runtime draws it, not Godot.
+> Show a separate copy for the spectator view.
+? Clicks don't work on the panel
+= Input isn't passed on.
+> Calculate the hit point and send it to the SubViewport.
+~ Making the interface work
+
+@tutorials/xr/openxr_render_models
+! Show the controllers the player really holds.
+? No model appears
+= The extension is off or not supported.
+> Turn on Render Model, and put the node under XROrigin3D.
+
+@tutorials/xr/openxr_spatial_entities
+! Work with anchors, planes and markers.
+? No planes are found
+= A permission or the room setup is missing.
+> Turn on the permission in the export preset and scan the room on the headset.
+~ Setup
+
+@tutorials/xr/webxr_intro
+! Run XR in the browser.
+? The VR button doesn't appear or work
+= WebXR needs HTTPS and a browser that supports it.
+> Use HTTPS, and test with a headset browser.
+~ Setup
+
+@tutorials/xr/visionos_intro
+! Run XR on Apple Vision Pro.
+? Blocky edges appear around objects
+= The sky doesn't write to the depth buffer.
+> Use a black background, or add the depth quad from this page.
+~ Block-shaped artifacts
+? The app closes after a short freeze
+= visionOS ends apps that don't draw for 2 seconds.
+> Load in the background, and test without Xcode.
+~ Crash after freezing
+
+@tutorials/xr/introducing_xr_tools
+! Add ready-made hands and movement.
+? "Failed to load script" messages appear after importing
+= The plugin isn't enabled yet.
+> Turn on XR Tools in Project Settings > Plugins and restart the editor.
+~ Installing XR Tools
+
+@tutorials/xr/basic_xr_locomotion
+! Move with the stick or by teleporting.
+? The player falls forever
+= There is no floor with a collision shape.
+> Add a StaticBody3D.
+~ Adding a floor
+? Players feel sick
+= Smooth movement doesn't match what the body feels.
+> Offer teleporting, snap turns and a vignette.
+
+@tutorials/xr/xr_room_scale
+! Let players walk around in the real world.
+? Players can lean through walls
+= The headset moves without collision.
+> Fade to black when the head is inside a wall.
+~ When the player walks to somewhere they shouldn't
+
+@tutorials/xr/xr_full_screen_effects
+! Apply effects to both eyes.
+? The effect is off-centre
+= Each eye's view is asymmetric.
+> Correct it with the projection matrix, as shown here.
+~ Limitations
+
+@tutorials/xr/deploying_to_android
+! Export for standalone headsets.
+? The app opens as a flat window
+= XR Mode isn't set to OpenXR, or the vendor plugin is off.
+> Set both in the export preset.
+~ Creating the export presets
+
+@tutorials/xr/xr_next_steps
+! Find plugins and toolkits for bigger XR projects.
+? I need passthrough or hand meshes for one brand of headset
+= Those are vendor features.
+> Install the OpenXR Vendors plugin.
+
+@tutorials/xr/mobilevr_intro
+! Learn about the simple phone VR interface.
+? Tracking is poor
+= It uses only the phone's sensors and isn't maintained.
+> Use it for testing only.
+
+@tutorials/xr/arcore_intro
+! Learn about the ARCore plugin.
+? The plugin doesn't work with 4.8
+= It's no longer actively developed.
+> Look at OpenXR for current Android devices.
+
+@tutorials/xr/openvr_intro
+! Learn about the OpenVR plugin.
+? I'm not sure if I need it
+= SteamVR supports OpenXR.
+> Use OpenXR for new projects.
+
+@tutorials/xr/tiltfive_intro
+! Learn about the Tilt Five plugin.
+? The plugin doesn't load
+= It's made by volunteers and may be behind.
+> Check which Godot versions it supports.
+
+@community/tutorials
+! Find courses, videos and example projects.
+? A video doesn't match my editor
+= It was made for another version.
+> Look for 4.x in the title, and check the comments for changes.
+
+@community/channels
+! Find places to ask for help.
+? My question got no answer
+= It was too general or lacked details.
+> Include your version, code, error text and what you've tried.
+
+@community/asset_store/what_is_asset_store
+! Learn what the new store is and how it differs from the library.
+? An asset from the old library isn't there
+= Authors must upload their work again.
+> Look in the Asset Library too.
+
+@community/asset_store/using_asset_store_website
+! Search, review and download assets.
+? I found a bug in an asset
+= Reviews aren't meant for bug reports.
+> Use the asset's issue tracker.
+
+@community/asset_store/using_in_editor
+! Install assets inside Godot.
+? Some files are red in the install window
+= They can't be installed, often because they already exist.
+> Hover over them to read the reason.
+
+@community/asset_store/submitting_to_asset_store
+! Publish your own asset.
+? My asset was rejected
+= It didn't run, or a required file is missing.
+> Test it in an empty project, and add a licence and a `.gitignore`.
+
+@community/asset_store/faq
+! Get answers about the store's rules.
+? Can I publish something unfinished?
+= Yes, as long as what is there works.
+> List what works and what is planned.
+
+@community/asset_library/what_is_assetlib
+! Learn what the Asset Library offers.
+? Assets of the type Testing cause problems
+= They are unfinished.
+> Try them in a copy of your project.
+
+@community/asset_library/using_assetlib
+! Find and install free assets.
+? The download fails
+= The connection dropped, or the author moved the file.
+> Click Retry, or download it from the author's page.
+
+@community/asset_library/submitting_to_assetlib
+! Share an asset in the library.
+? The icon doesn't show
+= The link leads to a web page instead of the image.
+> Use a `raw.githubusercontent.com` link.
+
+@engine_details/architecture/godot_architecture_diagram
+! See how the parts of the engine fit together.
+? I don't know where to start reading the source
+= The engine is split into layers.
+> Begin with `scene/` for nodes, then follow calls down to `servers/`.
+
+@engine_details/architecture/common_engine_methods_and_macros
+! Use the engine's print, error and translation macros.
+? An error macro triggers when it shouldn't
+= The condition describes the error, unlike `assert()`.
+> Reverse the condition.
+
+@engine_details/architecture/core_types
+! Use the engine's own containers and memory functions.
+? Godot crashes when a container grows
+= Your type points to itself, and the container moves it in memory.
+> Store pointers, or make the type safe to move.
+
+@engine_details/architecture/variant_class
+! Understand the type behind every script value.
+? A value has the wrong type after converting
+= Variant converts without asking.
+> Check `get_type()` first.
+
+@engine_details/architecture/object_class
+! Register classes, properties and signals.
+? My class isn't available in scripts
+= It isn't registered.
+> Call `GDREGISTER_CLASS` in the module's initialiser.
+
+@engine_details/architecture/inheritance_class_tree
+! See how classes derive from each other.
+? The picture is hard to read
+= The tree is very large.
+> Open the image in full size, or use the API reference.
+
+@engine_details/architecture/internal_rendering_architecture
+! Learn how the renderers work inside.
+? Information from older articles doesn't fit
+= This page describes the current version only.
+> Compare it with the source code of your version.
+
+@engine_details/architecture/2d_coordinate_systems
+! See how all 2D transforms connect.
+? The result is wrong with SubViewports
+= The diagram leaves them out.
+> Convert through the container and the viewport as well.
+
+@engine_details/architecture/unit_testing
+! Write and run engine tests.
+? "Unknown command line argument --test"
+= The engine was built without tests.
+> Compile with `tests=yes`.
+
+@engine_details/engine_api/custom_modules_in_cpp
+! Add a C++ module to the engine.
+? The module isn't compiled
+= A file is missing or has the wrong name.
+> Put `config.py`, `SCsub`, `register_types.h` and `register_types.cpp` directly in the module's folder.
+
+@engine_details/engine_api/vendor_runtime_module
+! Add code that works only in the exported game.
+? It works in the editor but not after exporting
+= The official templates don't contain your module.
+> Build your own templates for each platform.
+
+@engine_details/engine_api/binding_to_external_libraries
+! Connect an outside library to Godot.
+? "Undefined reference" when linking
+= The library isn't linked, or it was built with another compiler.
+> Add it to `LIBS` and build it with the same compiler and architecture.
+
+@engine_details/engine_api/custom_resource_format_loaders
+! Load your own file format as a resource.
+? The loader isn't called
+= It isn't registered, or the extension is missing.
+> Register it and return the extension from the list function.
+
+@engine_details/engine_api/custom_audiostreams
+! Generate or decode audio yourself.
+? The sound crackles
+= The buffer isn't filled in time.
+> Avoid allocations and locks in the mix function.
+
+@engine_details/engine_api/custom_platform_ports
+! Learn what a port to a new platform takes.
+? I can't share my console port
+= Console SDKs are under confidentiality agreements.
+> Check the licence first.
+
+@engine_details/engine_api/gdextension/what_is_gdextension
+! Learn what GDExtension is.
+? I'm unsure whether to use an extension or a module
+= Extensions load without rebuilding the engine. Modules are part of it.
+> Start with an extension.
+
+@engine_details/engine_api/gdextension/gdextension_file
+! Describe your library for each platform.
+? The extension works in the editor but not in the export
+= The release library isn't listed.
+> Add entries for debug and release on every platform.
+
+@engine_details/engine_api/gdextension/gdextension_interface_json_file
+! Generate bindings from the C interface.
+? My generator breaks after an update
+= The format version changed.
+> Check the format version before reading the file.
+
+@engine_details/engine_api/gdextension/gdextension_c_example
+! Build an extension in plain C.
+? The editor crashes when loading it
+= A function pointer or a struct version is wrong.
+> Compare the names and versions with the header of your Godot version.
+
+@engine_details/editor/introduction_to_editor_development
+! Find your way around the editor's source.
+? My change creates a dependency error
+= Other folders mustn't depend on `editor/`.
+> Move the shared code out of the editor.
+
+@engine_details/editor/creating_icons
+! Draw icons that fit the editor.
+? The icon is hard to see in the light theme
+= Its colours aren't converted.
+> Use colours from the official palette.
+
+@engine_details/editor/editor_theming
+! Use theme values for editor widgets.
+? The widget looks wrong after switching themes
+= Colours were read once at the start.
+> Update them on `NOTIFICATION_THEME_CHANGED`.
+
+@engine_details/file_formats/tscn
+! Read and edit scene files as text.
+? "Parse error" after a merge in Git
+= Conflict markers are still in the file, or IDs are doubled.
+> Remove the markers and give each resource its own ID.
+
+@engine_details/class_reference/index
+! Help write the API documentation.
+? My description isn't in the editor
+= The documentation is built into the engine.
+> Compile the editor again.
+
+@engine_details/development/handling_compatibility_breakages
+! Change engine functions without breaking extensions.
+? The compatibility check fails
+= The old signature is gone.
+> Add a compatibility method in a `.compat.inc` file.
+
+@engine_details/development/compiling/getting_source
+! Download the engine's source code.
+? I built an unstable version by accident
+= The default branch is under development.
+> Check out the tag of a release, such as `4.8-stable`.
+
+@engine_details/development/compiling/introduction_to_the_buildsystem
+! Learn the options of the build system.
+? The build is very slow
+= It uses few cores, or everything is compiled again.
+> Use `-j` with your core count, and `scu_build=yes`.
+
+@engine_details/development/compiling/compiling_for_windows
+! Build Godot on Windows.
+? SCons can't find a compiler
+= The C++ workload isn't installed.
+> Add "Desktop development with C++" in the Visual Studio Installer.
+
+@engine_details/development/compiling/compiling_for_linuxbsd
+! Build Godot on Linux and BSD.
+? A header file is missing
+= A development package isn't installed.
+> Run the command for your distribution from this page.
+
+@engine_details/development/compiling/compiling_for_macos
+! Build Godot on macOS.
+? The app runs on one kind of Mac only
+= Only one architecture was built.
+> Build arm64 and x86_64, and join them with `lipo`.
+
+@engine_details/development/compiling/compiling_for_android
+! Build Android templates and the editor.
+? "ANDROID_HOME" isn't set
+= The build can't find the SDK.
+> Set the variable to your SDK folder and accept the licences.
+
+@engine_details/development/compiling/compiling_for_ios
+! Build iOS templates.
+? The simulator can't run my build
+= It was made for devices.
+> Build a simulator version too.
+
+@engine_details/development/compiling/compiling_for_visionos
+! Build visionOS templates.
+? The build fails on Linux
+= It needs macOS and Xcode.
+> Use a Mac.
+
+@engine_details/development/compiling/compiling_for_web
+! Build web templates with Emscripten.
+? `emcc` isn't found
+= The Emscripten environment isn't loaded.
+> Run `source emsdk_env.sh` in the same terminal.
+
+@engine_details/development/compiling/cross-compiling_for_ios_on_linux
+! Build for iOS without a Mac.
+? The SDK isn't found
+= The paths in the toolchain are wrong.
+> Check `IOS_SDK_PATH` and `IOS_TOOLCHAIN_PATH`.
+
+@engine_details/development/compiling/compiling_with_dotnet
+! Build Godot with C# support.
+? The editor can't find the Godot assemblies
+= The C# glue wasn't generated.
+> Run `--generate-mono-glue`, then the build script.
+
+@engine_details/development/compiling/compiling_with_script_encryption_key
+! Encrypt your game's files.
+? The encrypted game doesn't start
+= Official templates can't read it.
+> Build your own templates with the same key.
+
+@engine_details/development/compiling/optimizing_for_size
+! Make the exported game smaller.
+? The game fails after I remove modules
+= Something still uses them.
+> Turn features off one at a time and test each build.
+
+@engine_details/development/debugging/using_sanitizers
+! Find memory errors and race conditions.
+? The build refuses two sanitizers
+= Address, memory and thread sanitizers can't be combined.
+> Make a build for each.
+
+@engine_details/development/debugging/macos_debug
+! Attach a debugger on macOS.
+? "Not allowed to attach to process"
+= The app lacks the debugging entitlement.
+> Sign it again with `com.apple.security.get-task-allow`.
+
+@engine_details/development/debugging/vulkan/vulkan_validation_layers
+! Check Vulkan calls for mistakes.
+? The validation layers aren't found
+= The Vulkan SDK isn't installed.
+> Install it, then start with `--gpu-validation`.
+
+@engine_details/development/profiling/hotspot
+! Profile on Linux with Hotspot.
+? "Permission denied" from perf
+= The system restricts profiling.
+> Lower `kernel.perf_event_paranoid`.
+
+@engine_details/development/profiling/instruments
+! Profile on macOS with Instruments.
+? Function names are missing
+= The build has no debug symbols.
+> Compile with `debug_symbols=yes`.
+
+@engine_details/development/profiling/perfetto
+! Record traces on Android.
+? The trace has no Godot events
+= The build has no Perfetto support.
+> Build with the profiler option from this page.
+
+@engine_details/development/profiling/superluminal
+! Profile on Windows with Superluminal.
+? Only addresses are shown
+= The symbols are missing.
+> Compile with `debug_symbols=yes`.
+
+@engine_details/development/profiling/tracy
+! See each frame in detail with Tracy.
+? Tracy doesn't connect
+= The client and the server have different versions.
+> Use the same Tracy version for both.
+
+@engine_details/development/profiling/very_sleepy
+! Take quick samples on Windows.
+? I profiled the Project Manager by mistake
+= It's a separate process.
+> Open your project first, then choose the right process.
+
+@engine_details/development/configuring_an_ide/visual_studio_code
+! Set up VS Code for engine work.
+? Everything is underlined in red
+= The include paths are missing.
+> Build with `compiledb=yes` and use the generated file.
+
+@engine_details/development/configuring_an_ide/visual_studio
+! Set up Visual Studio for engine work.
+? There is no solution file
+= It must be generated.
+> Run `scons platform=windows vsproj=yes dev_build=yes`.
+
+@engine_details/development/configuring_an_ide/rider
+! Set up Rider for engine work.
+? Breakpoints aren't hit
+= The build has no debug symbols.
+> Build with `dev_build=yes`.
+
+@engine_details/development/configuring_an_ide/clion
+! Set up CLion for engine work.
+? CLion can't build the project
+= It doesn't support SCons directly.
+> Add an external tool that runs `scons`.
+
+@engine_details/development/configuring_an_ide/xcode
+! Set up Xcode for engine work.
+? Build errors mention missing files
+= The project is only a wrapper for SCons.
+> Use an External Build System target.
+
+@engine_details/development/configuring_an_ide/qt_creator
+! Set up Qt Creator for engine work.
+? New files aren't shown
+= The list of files is fixed.
+> Use Edit Files on the project.
+
+@engine_details/development/configuring_an_ide/android_studio
+! Set up Android Studio for engine work.
+? Native code can't be debugged
+= Only the Java debugger is attached.
+> Choose the Dual debugger.
+
+@engine_details/development/configuring_an_ide/code_blocks
+! Set up Code::Blocks for engine work.
+? The build does nothing
+= The make commands are still the defaults.
+> Replace them with `scons`.
+
+@engine_details/development/configuring_an_ide/kdevelop
+! Set up KDevelop for engine work.
+? Headers aren't found
+= The include paths are missing.
+> Add the paths listed on this page.

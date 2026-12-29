@@ -1,0 +1,323 @@
+@tutorials/scripting/how_to_read_the_godot_api
+! Read a class page and find inherited members.
+? The class page doesn't list a method I saw in a tutorial
+= It's inherited.
+> Follow Inherits to the parent class. `position` on Sprite2D, for example, is documented on Node2D.
+
+@tutorials/scripting/nodes_and_scene_instances
+! Get nodes, create nodes and instance scenes from code.
+? "Node not found: …"
+= The path is relative to the node that owns the script, and it doesn't match the tree.
+> Drag the node from the Scene dock into the script to insert the right path.
+~ Getting nodes
+? My new node never appears
+= It was created but not added to the tree.
+> Call `add_child(node)` after `instantiate()` or `new()`.
+~ Creating nodes
+? "Parent node is busy setting up children"
+= You added a child to a parent that is still running `_ready()`.
+> Use `add_child.call_deferred(node)`.
+~ Creating nodes
+
+@tutorials/scripting/scene_unique_nodes
+! Reach important nodes with `%Name` instead of long paths.
+? `%HealthBar` returns null
+= The node isn't marked as unique, or it belongs to another scene.
+> Right-click the node and choose Access as Unique Name. From outside, use `get_node("HUD/%HealthBar")`.
+~ Same-scene limitation
+
+@tutorials/scripting/overridable_functions
+! Know which engine callbacks you can override and when they run.
+? `_ready()` runs only once although I re-added the node
+= By default it runs the first time a node enters the tree.
+> Use `_enter_tree()` for work that repeats, or call `request_ready()` first.
+? A parent class's `_ready()` doesn't seem to run
+= In C#, overriding replaces the method. GDScript runs the engine callbacks of every script in the chain.
+> In C#, call `base._Ready()`.
+
+@tutorials/scripting/idle_and_physics_processing
+! Choose between `_process` and `_physics_process`.
+? A jump press is sometimes missed
+= `is_action_just_pressed()` was polled in a callback that skipped that frame.
+> Handle single presses in `_unhandled_input()`, or store them until the next physics step.
+? Movement speed changes with the frame rate
+= The value isn't multiplied by `delta`.
+> Multiply by `delta` when changing a position. Don't do it for `velocity` with `move_and_slide()`, which already applies it.
+
+@tutorials/scripting/groups
+! Tag nodes and call them all at once.
+? `call_group()` does nothing
+= The names differ, or the nodes aren't in the tree yet.
+> Print `get_tree().get_nodes_in_group("name")` to see who is in it.
+
+@tutorials/scripting/scene_tree
+! Understand the main loop, the root viewport and tree order.
+? "Cannot call method … on a null value" for `get_tree()`
+= The node isn't inside the tree yet, or was already removed.
+> Move the call to `_ready()`, or check `is_inside_tree()`.
+? A parent's `_ready()` runs after its children's
+= Children become ready first, by design.
+> Use `_enter_tree()` if the parent must go first.
+
+@tutorials/scripting/singletons_autoload
+! Keep data and nodes alive between scenes.
+? "Identifier 'Global' not declared in the current scope"
+= The script isn't registered, or it was registered under another name.
+> Add it in Project Settings > Globals > Autoload and turn on Enable.
+~ Autoload
+? The game crashes after I free an autoload
+= Autoloads must never be removed with `free()` or `queue_free()`.
+> Reset its variables instead.
+~ Autoload
+? Switching scenes from a button crashes
+= The current scene was freed while its own code was still running.
+> Do the switch in a function called with `call_deferred()`.
+~ Custom scene switcher
+
+@tutorials/scripting/change_scenes_manually
+! Swap, hide or keep scenes in memory yourself.
+? Memory grows with every scene change
+= Removed scenes were never freed. `remove_child()` keeps them alive.
+> Call `queue_free()` unless you really mean to reuse the scene.
+? A hidden level still runs
+= Hiding a node stops drawing, not processing.
+> Remove it from the tree or set `process_mode` to Disabled.
+
+@tutorials/scripting/instancing_with_signals
+! Spawn bullets and effects without tying them to their creator.
+? Bullets move and turn together with the player
+= They were added as children of the player.
+> Emit a signal with the bullet scene, direction and position, and let the level add it.
+
+@tutorials/scripting/pausing_games
+! Pause gameplay while menus keep working.
+? The pause menu freezes too
+= It inherits the paused state.
+> Set the menu's Process Mode to When Paused, or Always.
+~ Process Modes
+? The pause key opens the menu but doesn't close it
+= The node reading the key is paused.
+> Read the key in a node whose Process Mode is Always.
+~ Pause menu example
+? Physics stops during pause although my node is set to Always
+= The physics servers stop while the tree is paused.
+> Call `PhysicsServer2D.set_active(true)` or `PhysicsServer3D.set_active(true)` after pausing.
+~ How pausing works
+
+@tutorials/scripting/filesystem
+! Use `res://` and `user://` correctly.
+? Saving works in the editor but fails in the exported game
+= `res://` is read-only after export.
+> Write to `user://`.
+? Backslash paths don't work
+= Godot only accepts `/`.
+> Write `res://levels/one.tscn` on every system.
+~ Path delimiter
+
+@tutorials/scripting/resources
+! Store data in resources and create your own types.
+? Changing one enemy's stats changes them all
+= Loaded resources are shared.
+> Call `duplicate()` on the resource, or turn on Local to Scene.
+~ Creating your own resources
+? "Preloaded path must be a constant string"
+= `preload()` runs when the script is parsed, so it can't use variables.
+> Use `load(path)`.
+~ Loading resources from code
+? My custom resource loses its values
+= Only exported properties are saved.
+> Add `@export` to every property you want stored.
+~ Creating your own resources
+? Creating a custom resource fails when its `_init()` has parameters
+= The editor creates it with no arguments.
+> Give every parameter of `_init()` a default value.
+~ Creating your own resources
+
+@tutorials/scripting/evaluating_expressions
+! Run maths or short calls typed as text.
+? `if`, `while` or assignments give an error
+= Expression only evaluates a single expression.
+> Use it for calculations and calls, and keep logic in scripts.
+? The result is null
+= Parsing or execution failed silently.
+> Check the return value of `parse()` and `has_execute_failed()`, then print `get_error_text()`.
+
+@tutorials/scripting/creating_script_templates
+! Make your own starting code for new scripts.
+? My template isn't offered
+= It must be in a folder named after a node type, such as `script_templates/Node/`.
+> Move it there and make sure the new script extends that type.
+~ Template organization and naming
+
+@tutorials/scripting/cross_language_scripting
+! Call C# from GDScript and the other way round.
+? "Invalid call. Nonexistent function 'new' in base…"
+= The C# class name and file name differ, or the project isn't built.
+> Give both the same name, inherit from a Godot type, build the project and check the `.csproj` file.
+~ Instantiating C# nodes from GDScript
+? Setting a GDScript field from C# does nothing
+= `Set()` with a wrong name or type fails silently.
+> Check the spelling and the value's type.
+~ Accessing GDScript fields from C#
+? A GDScript class can't extend my C# class
+= Inheritance across languages isn't supported.
+> Hold a reference to the other object and call it.
+~ Inheritance
+
+@tutorials/scripting/logging
+! Print, log to files and read backtraces.
+? I can't find the log file of a player's crash
+= File logging writes into the user data folder.
+> Look in `user://logs/`. Open it from the editor with Project > Open User Data Folder.
+~ Built-in file logging
+? The crash backtrace shows only addresses
+= Official builds have no debugging symbols.
+> Compile your own template with symbols.
+~ Crash backtraces
+
+@tutorials/scripting/other_languages
+! See which community language bindings exist.
+? A community binding doesn't work with my Godot version
+= Bindings are maintained separately and can lag behind.
+> Check the binding's supported versions before you start.
+
+@tutorials/scripting/gdscript/gdscript_basics
+! Learn the whole GDScript language in one reference.
+? "Identifier … not declared in the current scope"
+= The variable is misspelled, declared in another function, or never declared.
+> Check spelling and case, and declare shared variables at the top of the script.
+? "Cannot infer the type of … because the value doesn't have a set type"
+= `:=` needs a value with a known type.
+> Write the type yourself, as in `var speed: float = data["speed"]`.
+? `5 / 2` gives 2
+= Dividing two integers drops the decimals.
+> Make one of them a float: `5.0 / 2`.
+~ Operators
+? Changing an array in one place changes it elsewhere
+= Arrays and dictionaries are passed by reference.
+> Copy with `duplicate()`, or `duplicate(true)` for nested data.
+? `@onready` and `@export` on one variable gives an error
+= `@onready` would overwrite the exported value.
+> Use only one of them.
+~ @onready
+
+@tutorials/scripting/gdscript/gdscript_advanced
+! Understand dynamic typing, references and iterators.
+? "Nonexistent function" only when hitting certain objects
+= Duck typing accepts any object, even one without that method.
+> Check with `has_method()` or use typed code.
+~ Duck typing
+
+@tutorials/scripting/gdscript/gdscript_exports
+! Show variables in the Inspector with ranges, enums, files and groups.
+? My exported variable doesn't appear
+= The script has an error or isn't saved, or the variable has neither a type nor a constant value.
+> Fix the red errors, save, and give it a type: `@export var speed: float = 200`.
+~ Basic use
+? I changed the default in the script but nothing happens
+= The Inspector value saved in the scene overrides it.
+> Click the revert arrow next to the property.
+~ Basic use
+? An exported Node is null
+= It was assigned to a node that has since been moved or deleted.
+> Assign it again in the Inspector.
+~ Nodes
+? Values set by a tool script aren't saved
+= The Inspector doesn't know that they changed.
+> Call `notify_property_list_changed()` when the list changes, and mark the scene as unsaved.
+~ Setting exported variables from a tool script
+
+@tutorials/scripting/gdscript/static_typing
+! Add types to catch mistakes before you run the game.
+? "Trying to assign an array of type 'Array' to a variable of type 'Array[int]'"
+= An untyped array doesn't convert by itself.
+> Declare both as `Array[int]`, or fill the typed one with `assign()`.
+? A cast gives null
+= `as` returns null if the object isn't that type.
+> Check with `if node is Player:` before using it.
+~ Type casting
+
+@tutorials/scripting/gdscript/gdscript_format_string
+! Build text with placeholders and padding.
+? "not enough arguments for format string"
+= The number of placeholders and values differs.
+> Pass exactly one array entry per placeholder, and write `%%` for a real percent sign.
+~ Multiple placeholders
+? Decimals show too many digits
+= `%s` prints the full number.
+> Use `"%.2f" % value`.
+~ Placeholder modifiers
+
+@tutorials/scripting/gdscript/gdscript_styleguide
+! Write GDScript the way most Godot projects do.
+? The script loads on my computer but not on a teammate's
+= File names use mixed case.
+> Name script files in snake_case, even when the class is PascalCase.
+~ File names
+
+@tutorials/scripting/gdscript/gdscript_documentation_comments
+! Document your scripts so they show up in the editor's help.
+? My comment doesn't appear in the help
+= It uses one `#`, or a blank line separates it from the member.
+> Use `##` directly above the member.
+? `@tutorial` is ignored
+= There is a space before the colon.
+> Write `@tutorial:` or `@tutorial(Title):`.
+~ Tags
+
+@tutorials/scripting/gdscript/warning_system
+! Choose which GDScript warnings to show, ignore or treat as errors.
+? I can't find the GDScript section
+= It's an advanced setting.
+> Turn on Advanced Settings in Project Settings, then open Debug > GDScript.
+? One warning is wrong for one line
+= The rule is project-wide.
+> Put `@warning_ignore("name")` above that line.
+
+@tutorials/scripting/debug/overview_of_debugging_tools
+! Meet the debugger, the debug menu and remote inspection.
+? Breakpoints never stop the game
+= Skip Breakpoints is on, or the code isn't reached.
+> Turn off Skip Breakpoints in the Debugger and add a `print()` before the line.
+? The Remote tab is missing in the Scene dock
+= It shows only while the game is running from the editor.
+> Run the project, then click Remote.
+~ Remote
+
+@tutorials/scripting/debug/output_panel
+! Filter messages and print coloured text.
+? My `print()` text doesn't show
+= A message filter is off, or the line never runs.
+> Turn on all filter buttons on the right side of the panel.
+~ Filtering messages
+
+@tutorials/scripting/debug/debugger_panel
+! Read stack traces, errors, monitors and memory use.
+? The Visual Profiler doesn't show my slow script
+= It measures rendering work only.
+> Use the Profiler tab for scripts and physics.
+? I can't see which line caused an error
+= The error text is only the summary.
+> Expand the error and click the top entry of the stack trace that points to your own script.
+~ Errors
+
+@tutorials/scripting/debug/the_profiler
+! Find the functions that cost the most time.
+? The profiler shows nothing
+= It doesn't record until you press Start.
+> Press Start, or turn on Autostart before running.
+? My C# functions are missing
+= The profiler doesn't support C#.
+> Use JetBrains Rider with dotTrace.
+
+@tutorials/scripting/debug/objectdb_profiler
+! Compare memory snapshots to find leaks.
+? The snapshot doesn't add up to the total memory used
+= Engine internals and external libraries aren't tracked.
+> Use it to find leaked objects and nodes, and use the Monitors tab for totals.
+
+@tutorials/scripting/debug/custom_performance_monitors
+! Graph your own numbers in the Debugger.
+? "Custom monitor already exists"
+= The scene was reloaded and registered it again.
+> Check `Performance.has_custom_monitor()` first, or remove it in `_exit_tree()`.
